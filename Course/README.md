@@ -636,4 +636,4 @@ La page temporaire `/Repas/` (voir README racine, « Repas ») écrit dans les c
 
 ### Ticket du 02/12/2026
 - 19,24 € (8 articles) : 33 tickets au total, 3 prix mis à jour. « HERTA BACON SUPERP.1 » rattaché à « Bacon ». Dépense Budget du 02/12 (Mixte : 12,44 € 🎫 + 6,80 € 🎁) et notification envoyée aux 2 téléphones.
-- Libellés en attente de décision : « J.BURGER GEANT NATUR » (1,08 €), « IV.TAB.CH.BLC/SPEC/F » (2,49 €), « PAT TRANCHES CROQMON » (1,19 €), comptés « Hors liste ».
+- « J.BURGER GEANT NATUR » → nouveau produit « Pain à burger » (rayon Gâteaux, comme le pain de mie) ; « IV.TAB.CH.BLC/SPEC/F » et « PAT TRANCHES CROQMON » ignorés toujours (`libellesIgnores`).
