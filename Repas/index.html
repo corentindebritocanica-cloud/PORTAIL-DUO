@@ -41,6 +41,11 @@ h2{font-size:20px;margin:0;font-weight:800}
 .sub{color:var(--mute);margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.seg button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--soft);border-color:var(--acc)}
+.tous{min-height:44px;margin-top:10px;padding:6px 12px;border-radius:12px;border:2px dashed var(--line);background:none;font-weight:700;width:100%}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}.chk input{width:24px;height:24px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scroll-snap-type:x mandatory}
 .tab{flex:none;scroll-snap-align:start;min-height:48px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left;line-height:1.2}
 .tab small{display:block;color:var(--mute);font-size:13px}
@@ -101,6 +106,7 @@ ul.shop{columns:2 220px;padding-left:18px}
   <h1>Les repas de Lisa</h1>
   <p class="sub">Semaine dents de sagesse — choisis ce qui te fait envie, la jauge suit tes macros.</p>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Jours"></nav>
+  <div class="seg" id="seg" role="group" aria-label="Filtrer les plats"><button data-v="tout" aria-pressed="true">Tous les plats</button><button data-v="froid" aria-pressed="false">Sans réchauffer</button><button data-v="tiede" aria-pressed="false">À réchauffer</button></div>
   <section class="gauge" id="gauge" aria-live="polite"></section>
   <div id="slots"></div>
 
@@ -129,12 +135,13 @@ ul.shop{columns:2 220px;padding-left:18px}
       <div><label for="tp">Protéines mini (g)</label><input id="tp" type="number" inputmode="numeric"></div>
       <div><label for="tl">Lipides maxi (g)</label><input id="tl" type="number" inputmode="numeric"></div>
     </div>
+    <label class="chk"><input type="checkbox" id="din2"> Dîner partagé : quantités ×2 dans les courses</label>
   </details>
 
   <details>
     <summary>Liste de courses (toute la semaine)</summary>
     <ul class="shop" id="shop"></ul>
-    <p class="note">Poids cuits sauf mention ; arrondis au gramme.</p>
+    <p class="note">Poids cuits sauf mention ; arrondis au gramme. Dîners comptés pour 2 si l’option est cochée.</p>
   </details>
 
   <details>
@@ -156,7 +163,7 @@ rata:['Ratatouille pelée, sans pépins',45,1,5,2.5],cour:['Courgette pelée cui
 pdouce:['Patate douce cuite',90,2,20,.1],butt:['Purée de butternut',40,1,9,.1],lent:['Lentilles corail cuites',116,9,19,.4],
 fb:['Fromage blanc 0 %',48,7.5,4,.2],lait:['Lait demi-écrémé',46,3.3,4.8,1.6,'ml'],avo:["Flocons d'avoine fins",370,13,58,7],
 thon:['Thon au naturel égoutté',116,26,0,1],tofu:['Tofu soyeux',55,5,1.5,3],jam:['Jambon blanc découenné',110,21,.8,2.5],
-pates:['Coquillettes très cuites',150,5.5,30,.9],sau:['Saumon cuit',200,22,0,12],epi:['Épinards hachés cuits',23,3,1.4,.4],crea:['Créatine',0,0,0,0]};
+pates:['Coquillettes très cuites',150,5.5,30,.9],sem:['Semoule fine cuite',112,3.8,23,.2],sau:['Saumon cuit',200,22,0,12],epi:['Épinards hachés cuits',23,3,1.4,.4],crea:['Créatine',0,0,0,0]};
 const EGG=55;
 // t: l = lisse, f = fondant | c: 1 = peut se manger froid
 const M=[
@@ -167,17 +174,20 @@ const M=[
 {id:'p5',s:'pdj',n:'Porridge velouté mixé',t:'l',c:0,i:[['avo',40],['lait',200],['whey',20],['skyr',100],['comp',100]],tip:'Cuire, mixer finement, laisser tiédir puis ajouter whey et skyr hors du feu.'},
 {id:'d1',s:'dej',n:'Purée haricots rouges, carotte & œufs brouillés',t:'l',c:0,g:1,i:[['hr',100],['car',120],['oeuf',2]],tip:'Haricots mixés bien lisses (peaux comprises).'},
 {id:'d6',s:'dej',n:'Mousse de thon sur purée froide',t:'l',c:1,i:[['thon',80],['skyr',60],['ppdt',150],['car',100],['huile',5]],tip:'Mixer thon + skyr + huile en mousse, servir sur la purée froide.'},
-{id:'d7',s:'dej',n:'Vichyssoise protéinée',t:'l',c:1,i:[['vcour',250],['tofu',150],['ppdt',120],['jam',50],['skyr',50]],tip:'Tout mixer ensemble ; bon froid comme tiède.'},
+{id:'d7',s:'dej',n:'Vichyssoise protéinée',t:'l',c:2,i:[['vcour',250],['tofu',150],['ppdt',120],['jam',50],['skyr',50]],tip:'Tout mixer ensemble ; bon froid comme tiède.'},
 {id:'d8',s:'dej',n:'Brandade légère de cabillaud',t:'l',c:0,i:[['cab',120],['ppdt',180],['lait',30],['huile',8]],tip:'Poisson émietté très fin dans la purée.'},
 {id:'d5',s:'dej',n:'Dhal corail, carotte & œuf crémeux',t:'l',c:0,g:1,i:[['lent',115],['car',110],['oeuf',1],['skyr',55],['huile',4.5]],tip:'Skyr incorporé hors du feu.'},
 {id:'d10',s:'dej',n:'Saumon émietté & purée de patate douce',t:'l',c:0,i:[['sau',90],['pdouce',150],['cour',100]],tip:'Plus gras : à garder pour un jour où le petit-déj est léger.'},
 {id:'d2',s:'dej',n:'Écrasé haricots, courgette & omelette',t:'f',c:0,g:1,i:[['hr',100],['cour',120],['oeuf',2]],tip:'Omelette baveuse en lamelles.'},
 {id:'d3',s:'dej',n:'Patate douce, courgette & cabillaud',t:'f',c:0,g:1,i:[['pdouce',145],['cour',150],['cab',100],['huile',10]],tip:"L'huile évite que le poisson sèche au réchauffage."},
 {id:'d4',s:'dej',n:'Risotto riz, butternut & poulet effiloché',t:'f',c:0,g:1,i:[['riz',95],['butt',100],['pou',80],['huile',8.5]],tip:"1 c. à soupe d'eau avant de réchauffer."},
-{id:'d9',s:'dej',n:'Coquillettes jambon & fromage blanc',t:'f',c:0,i:[['pates',120],['jam',60],['fb',80],['cour',100]],tip:'Cuire les pâtes 3–4 min de plus que le paquet.'},
+{id:'d9',s:'dej',n:'Coquillettes jambon & fromage blanc',t:'f',c:2,i:[['pates',120],['jam',60],['fb',80],['cour',100]],tip:'Pâtes cuites 3–4 min de plus que le paquet ; se mange aussi froid, en salade.'},
+{id:'d11',s:'dej',n:'Cake de colin froid, purées carotte & pomme de terre',t:'l',c:1,i:[['cab',100],['oeuf',1],['fb',60],['huile',3],['car',120],['ppdt',100]],tip:'La veille : mixer colin + œuf + fromage blanc, moule 25 min à 180 °C. Se garde 3 jours au frais.'},
+{id:'d13',s:'dej',n:'Rillettes de saumon au skyr & purée froide',t:'l',c:1,i:[['sau',70],['skyr',80],['ppdt',180]],tip:'Saumon cuit écrasé avec le skyr ; aucun réchauffage.'},
+{id:'d12',s:'dej',n:'Semoule fine, jambon & courgette (froid)',t:'f',c:1,i:[['sem',150],['jam',70],['cour',120],['fb',60],['huile',5]],tip:'Semoule bien gonflée ; se rincer la bouche après.'},
 {id:'c1',s:'col',n:'Crème skyr-whey vanille',t:'l',c:1,i:[['skyr',150],['whey',15],['miel',5]],tip:'Presque que des protéines.'},
 {id:'c2',s:'col',n:'Fromage blanc & compote',t:'l',c:1,i:[['fb',150],['comp',100]],tip:''},
-{id:'c3',s:'col',n:'Velouté de courgette & jambon mixé',t:'l',c:1,i:[['vcour',200],['jam',50]],tip:'Salé, si le sucré lasse.'},
+{id:'c3',s:'col',n:'Velouté de courgette & jambon mixé',t:'l',c:2,i:[['vcour',200],['jam',50]],tip:'Salé, si le sucré lasse.'},
 {id:'c4',s:'col',n:'Banane écrasée & cacahuète',t:'l',c:1,i:[['ban',100],['pb',10]],tip:'Énergie rapide, peu de protéines.'},
 {id:'n0',s:'din',n:'Purée, velouté & œufs brouillés au skyr',t:'l',c:1,g:1,i:[['ppdt',150],['vcour',150],['oeuf',2],['huile',5],['skyr',50]],tip:'Œufs très baveux, laissés refroidir.'},
 {id:'n1',s:'din',n:'Mousseline pomme de terre-courgette & cabillaud',t:'l',c:0,g:1,i:[['ppdt',150],['vcour',120],['cab',120],['huile',16]],tip:'16 g d’huile : la version œufs ci-dessous en contient moins.'},
@@ -189,6 +199,8 @@ const M=[
 {id:'n2',s:'din',n:'Riz fondant, ratatouille & œufs',t:'f',c:0,g:1,i:[['riz',115],['rata',120],['oeuf',3]],tip:'Riz sur-cuit ; se rincer la bouche après.'},
 {id:'n6',s:'din',n:'Omelette roulée & purée courgette',t:'f',c:0,i:[['oeuf',3],['ppdt',150],['cour',150]],tip:'19 g de lipides : alléger le petit-déj ce jour-là.'},
 {id:'n7',s:'din',n:'Tofu soyeux brouillé, courgette & riz',t:'f',c:0,i:[['riz',100],['tofu',200],['cour',120],['oeuf',1]],tip:''},
+{id:'n9',s:'din',n:'Flan de courgette au jambon & purée (froid)',t:'l',c:1,i:[['oeuf',2],['cour',200],['lait',100],['jam',60],['ppdt',150]],tip:'Cuit la veille au bain-marie, servi froid ; 17 g de lipides.'},
+{id:'n10',s:'din',n:'Terrine de poulet & purée de butternut (froid)',t:'l',c:1,i:[['pou',100],['fb',50],['butt',200],['ppdt',100],['huile',5]],tip:'Poulet mixé avec le fromage blanc ; tout se mange froid.'},
 {id:'s1',s:'post',n:'Shaker whey + créatine',t:'l',c:1,g:1,i:[['whey',30],['crea',3]],tip:'Au verre, sans paille.'}
 ];
 const MB=Object.fromEntries(M.map(m=>[m.id,m]));
@@ -199,9 +211,9 @@ const D=[{id:'j0',d:'2026-12-04',l:'Ven 4',ph:0,s:['din','col']},{id:'j1',d:'202
 const ALL=['pdj','dej','col','din','post'];
 const BASE={j0:{din:'n0'},j1:{pdj:'p1',dej:'d6',din:'n0'},j2:{pdj:'p1',dej:'d1',din:'n1'},j3:{pdj:'p2',dej:'d2',din:'n2'},
 j4:{pdj:'p2',dej:'d3',din:'n5'},j5:{pdj:'p2',dej:'d4',din:'n2'},j6:{pdj:'p2',dej:'d5',din:'n7'},j7:{pdj:'p2',dej:'d9',din:'n6'}};
-const fresh=()=>({tg:{k:1250,p:90,l:50},plan:Object.fromEntries(Object.entries(BASE).map(([d,o])=>[d,Object.fromEntries(Object.entries(o).map(([s,id])=>[s,{id,x:1}]))]))});
+const fresh=()=>({din2:true,tg:{k:1250,p:90,l:50},plan:Object.fromEntries(Object.entries(BASE).map(([d,o])=>[d,Object.fromEntries(Object.entries(o).map(([s,id])=>[s,{id,x:1}]))]))});
 const n=new Date(),auj=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
-let S=fresh(),cur=(D.find(d=>d.d===auj)||(auj>D[7].d?D[7]:D[0])).id,ref=null,attente=null;
+let info=null,vue='tout',S=fresh(),cur=(D.find(d=>d.d===auj)||(auj>D[7].d?D[7]:D[0])).id,ref=null,attente=null;
 const CLE='repas-lisa-apercu';
 const $=id=>document.getElementById(id);
 const r1=v=>Math.round(v*10)/10;
@@ -222,16 +234,17 @@ ${meter('Calories',t[0],g.k,'aim',' kcal')}${meter('Protéines',t[1],g.p,'min','
 <div class="m"><b>Glucides</b><div></div><span>${Math.round(t[2])} g</span></div>
 <p class="note" style="margin:0">Trait = objectif.${pro}${lip}</p>`}
 function slots(){const d=D.find(x=>x.id===cur),p=S.plan[cur]||(S.plan[cur]={});
-$('slots').innerHTML=slotsOf(d).map(s=>{const c=p[s],m=c&&MB[c.id],opts=M.filter(o=>o.s===s&&ok(o,d.ph));
-const ch=m?`<div class="chosen"><h3>${m.n}</h3><div class="mac">${macTxt(mac(m,c.x))}</div><ul class="ing">${m.i.filter(([k])=>k!=='crea'||1).map(([k,q])=>`<li>${qTxt(k,q,c.x)}</li>`).join('')}</ul>${m.tip?`<p class="tip">${m.tip}</p>`:''}</div>`
-:`<div class="chosen" style="border-style:dashed"><p class="sub" style="margin:0">Rien de choisi${s==='post'?' (pas de sport ce jour)':''}.</p></div>`;
+$('slots').innerHTML=slotsOf(d).map(s=>{const c=p[s],m=c&&MB[c.id],opts=M.filter(o=>o.s===s&&ok(o,d.ph)&&(vue==='tout'||(vue==='froid'?o.c>=1:o.c!==1)));
+const ch=m?`<div class="chosen"><h3>${m.n}</h3><div class="mac">${macTxt(mac(m,c.x))}</div><ul class="ing">${m.i.filter(([k])=>k!=='crea'||1).map(([k,q])=>`<li>${qTxt(k,q,c.x)}</li>`).join('')}</ul>${m.tip?`<p class="tip">${m.tip}</p>`:''}${s!=='post'?`<button class="tous" data-tous="${s}">Même ${SL[s].toLowerCase()} tous les jours</button>`:''}${info&&info.s===s?`<p class="note" role="status">${info.t}</p>`:''}</div>`
+:`<div class="chosen" style="border-style:dashed"><p class="sub" style="margin:0">${opts.length||vue==='tout'?'Rien de choisi':'Aucun plat de ce type pour ce jour'}${s==='post'?' (pas de sport ce jour)':''}.</p></div>`;
 const q=m?`<div class="qty" aria-label="Portion"><button data-q="-1" data-s="${s}" aria-label="Portion plus petite">−</button><output>×${String(c.x).replace('.',',')}</output><button data-q="1" data-s="${s}" aria-label="Portion plus grande">+</button></div>`:'';
 const none=(s==='col'||s==='post')?`<button class="opt" aria-pressed="${!m}" data-s="${s}" data-m=""><strong>${s==='post'?'Pas de sport':'Aucune'}</strong><span class="mac">0 kcal</span></button>`:'';
 return `<section class="slot"><div class="shead"><h2>${SL[s]}</h2>${q}</div>${ch}
-<div class="row" role="group" aria-label="Choix ${SL[s]}">${none}${opts.map(o=>{const t=mac(o);return `<button class="opt" aria-pressed="${m&&m.id===o.id}" data-s="${s}" data-m="${o.id}"><strong>${o.n}</strong><span class="tag">${o.t==='l'?'lisse':'fondant'}</span><span class="tag">${o.c?'froid ok':'tiède'}</span>${o.g?'':'<span class="tag">nouveau</span>'}<div class="mac">${Math.round(t[0])} kcal · P ${Math.round(t[1])} · L ${Math.round(t[3])}</div></button>`}).join('')}</div></section>`}).join('')}
-function shop(){const tot={};for(const d of D){const p=S.plan[d.id]||{};for(const s of slotsOf(d)){const c=p[s];if(c&&MB[c.id])for(const[k,q]of MB[c.id].i)tot[k]=(tot[k]||0)+q*c.x}}
+<div class="row" role="group" aria-label="Choix ${SL[s]}">${none}${opts.map(o=>{const t=mac(o);return `<button class="opt" aria-pressed="${m&&m.id===o.id}" data-s="${s}" data-m="${o.id}"><strong>${o.n}</strong><span class="tag">${o.t==='l'?'lisse':'fondant'}</span><span class="tag">${['à réchauffer','sans réchauffer','froid ou tiède'][o.c]}</span>${o.g?'':'<span class="tag">nouveau</span>'}<div class="mac">${Math.round(t[0])} kcal · P ${Math.round(t[1])} · L ${Math.round(t[3])}</div></button>`}).join('')}</div></section>`}).join('')}
+const fois=s=>s==='din'&&S.din2?2:1;
+function shop(){const tot={};for(const d of D){const p=S.plan[d.id]||{};for(const s of slotsOf(d)){const c=p[s];if(c&&MB[c.id])for(const[k,q]of MB[c.id].i)tot[k]=(tot[k]||0)+q*c.x*fois(s)}}
 $('shop').innerHTML=Object.entries(tot).sort((a,b)=>ING[a[0]][0].localeCompare(ING[b[0]][0])).map(([k,q])=>`<li>${ING[k][0]} : <b>${ING[k][5]==='u'?Math.ceil(q)+' œufs':Math.round(q)+(ING[k][5]==='ml'?' ml':' g')}</b></li>`).join('')}
-function render(){tabs();gauge();slots();shop();$('tk').value=S.tg.k;$('tp').value=S.tg.p;$('tl').value=S.tg.l}
+function render(){tabs();gauge();slots();shop();$('tk').value=S.tg.k;$('tp').value=S.tg.p;$('tl').value=S.tg.l;$('din2').checked=!!S.din2;for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',b.dataset.v===vue)}
 const sync=t=>{$('sync').textContent=t};
 /* ---------- COURSES (02/12/2026) : liste « Lisa repas » de l'app Course ----------
    Modèle de Course (Course/README.md) : produits/{id} = { nom, quantite (texte), rayonId, aAcheter, achete, compteur, listeId }.
@@ -249,13 +262,13 @@ rata:[['Courgettes','Fruits & légumes',.5,'g'],['Aubergine','Fruits & légumes'
 pou:[['Poulet','Viandes & poissons',1.33,'g']],pdouce:[['Patate douce','Fruits & légumes',1.1,'g']],butt:[['Butternut','Fruits & légumes',1.3,'g']],
 lent:[['Lentilles corail','Épicerie salée',1/2.5,'g']],fb:[['Fromage blanc 0 %','Crèmerie',1,'g']],lait:[['Lait demi-écrémé','Crèmerie',1,'ml']],
 avo:[['Avoine','Épicerie sucrée',1,'g']],thon:[['Thon','Viandes & poissons',1,'g']],tofu:[['Tofu soyeux','Crèmerie',1,'g']],
-jam:[['Jambon blanc','Charcuterie',1,'g']],pates:[['Coquillettes cuisson 3 min','Épicerie salée',1/2.5,'g']],sau:[['Saumon','Viandes & poissons',1.25,'g']],
+jam:[['Jambon blanc','Charcuterie',1,'g']],pates:[['Coquillettes cuisson 3 min','Épicerie salée',1/2.5,'g']],sau:[['Saumon','Viandes & poissons',1.25,'g']],sem:[['Semoule fine','Épicerie salée',1/2.5,'g']],
 epi:[['Épinards hachés surgelés','Surgelés',1,'g']]};
 const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/gi,'oe').toLowerCase().trim();
 const fmtQ=(q,u)=>{if(u==='u')return Math.ceil(q)+' œufs';if(u==='boite')return Math.ceil(q/250)+' boîte'+(Math.ceil(q/250)>1?'s':'')+' (250 g égouttés)';
 const big=u==='ml'?['ml','L']:['g','kg'];if(q>=1000)return (Math.round(q/100)/10).toString().replace('.',',')+' '+big[1];return Math.max(50,Math.ceil(q/50)*50)+' '+big[0]};
 function besoins(){const tot={};for(const d of D){if(d.d<auj)continue;const p=S.plan[d.id]||{};for(const s of slotsOf(d)){const c=p[s];if(!c||!MB[c.id])continue;
-for(const[k,q]of MB[c.id].i)for(const[nom,ray,f,u]of(COURSES[k]||[])){const t=tot[nom]||(tot[nom]={nom,ray,u,q:0});t.q+=(ING[k][5]==='u'?q:q*f)*c.x}}}return Object.values(tot)}
+for(const[k,q]of MB[c.id].i)for(const[nom,ray,f,u]of(COURSES[k]||[])){const t=tot[nom]||(tot[nom]={nom,ray,u,q:0});t.q+=(ING[k][5]==='u'?q:q*f)*c.x*fois(s)}}}return Object.values(tot)}
 let fsRef=null;
 async function versCourses(){if(!fsRef){$('co-msg').textContent='Connecte-toi d’abord.';return}
 const b=$('bcourses');b.disabled=true;$('co-msg').textContent='Envoi vers Course…';
@@ -276,15 +289,20 @@ const jours=()=>D.map(d=>{const t=dayTot(d);return{d:d.d,l:d.l,k:Math.round(t[0]
 /* Enregistrement : aperçu local immédiat + document portail/repas (regroupé 600 ms). jours = résumé lu par le Portail. */
 function save(){try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}
 if(!ref)return;clearTimeout(attente);sync('Enregistrement…');
-attente=setTimeout(()=>{attente=null;ref.set({maj:Date.now(),fin:D[7].d,tg:S.tg,plan:S.plan,jours:jours()}).then(()=>sync('Enregistré')).catch(e=>{console.warn('[repas]',e);sync('Échec de l’enregistrement')})},600)}
-function clean(o){const n=fresh();if(o&&o.tg)for(const k of['k','p','l'])if(+o.tg[k]>0)n.tg[k]=+o.tg[k];
+attente=setTimeout(()=>{attente=null;ref.set({maj:Date.now(),fin:D[7].d,din2:S.din2,tg:S.tg,plan:S.plan,jours:jours()}).then(()=>sync('Enregistré')).catch(e=>{console.warn('[repas]',e);sync('Échec de l’enregistrement')})},600)}
+function clean(o){const n=fresh();if(o&&o.din2===false)n.din2=false;if(o&&o.tg)for(const k of['k','p','l'])if(+o.tg[k]>0)n.tg[k]=+o.tg[k];
 if(o&&o.plan)for(const d of D){const p=o.plan[d.id];if(!p)continue;n.plan[d.id]={};for(const s of ALL){const c=p[s];if(c&&MB[c.id]&&MB[c.id].s===s)n.plan[d.id][s]={id:c.id,x:Math.min(2,Math.max(.25,+c.x||1))}}}return n}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;render();b.scrollIntoView({block:'nearest',inline:'center'})});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;info=null;cur=b.dataset.d;render();b.scrollIntoView({block:'nearest',inline:'center'})});
 $('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=D.findIndex(d=>d.id===cur)+(e.key==='ArrowRight'?1:-1);if(i<0||i>=D.length)return;cur=D[i].id;render();document.querySelector(`[data-d="${cur}"]`).focus()});
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=S.plan[cur]||(S.plan[cur]={}),s=b.dataset.s;
+if(b.dataset.tous){const c=p[b.dataset.tous],m=c&&MB[c.id];if(!m)return;let n=0;
+for(const d of D)if(slotsOf(d).includes(m.s)&&ok(m,d.ph)){(S.plan[d.id]||(S.plan[d.id]={}))[m.s]={id:m.id,x:c.x};n++}
+info={s:m.s,t:'Appliqué à '+n+' jour'+(n>1?'s':'')+(n<D.filter(d=>slotsOf(d).includes(m.s)).length?' (les autres jours ne permettent pas ce plat)':'')+'.'};const y=scrollY;render();scrollTo(0,y);save();return}
 if(b.dataset.q){const c=p[s];if(!c)return;c.x=Math.min(2,Math.max(.5,c.x+.25*b.dataset.q))}
 else if('m'in b.dataset){if(b.dataset.m)p[s]={id:b.dataset.m,x:p[s]?.x||1};else delete p[s]}
 const y=scrollY;render();scrollTo(0,y);save()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vue=b.dataset.v;render()});
+$('din2').addEventListener('change',e=>{S.din2=e.target.checked;render();save()});
 for(const[id,k]of[['tk','k'],['tp','p'],['tl','l']])$(id).addEventListener('change',e=>{const v=+e.target.value;if(v>0){S.tg[k]=v;render();save()}});
 $('bcourses').addEventListener('click',versCourses);
 $('brst').addEventListener('click',()=>{S=fresh();render();save();$('msg').textContent='Plan de base rétabli.'});
