@@ -633,3 +633,7 @@ Audit à 20 relecteurs + 5 vérificateurs. Corrigé :
 
 ## Liste « Lisa repas » — écrite par /Repas/ (TEMPORAIRE, 02/12/2026)
 La page temporaire `/Repas/` (voir README racine, « Repas ») écrit dans les collections de Course : document `listes/lisa-repas` et coches `aAcheter` / `listeId` / `quantite` sur des produits existants, plus quelques produits créés (Beurre de cacahuète, Miel, Huile d'olive, Courgettes, Cabillaud / colin, Aubergine, Coulis de tomate, Butternut, Lentilles corail, Fromage blanc 0 %, Lait demi-écrémé, Tofu soyeux, Saumon, Épinards hachés surgelés — seulement s'ils servent au plan). Même forme de document que l'ajout de Course (`achete:false`, `compteur:0`). Aucune modification du code de Course.
+
+### Ticket du 02/12/2026
+- 19,24 € (8 articles) : 33 tickets au total, 3 prix mis à jour. « HERTA BACON SUPERP.1 » rattaché à « Bacon ». Dépense Budget du 02/12 (Mixte : 12,44 € 🎫 + 6,80 € 🎁) et notification envoyée aux 2 téléphones.
+- Libellés en attente de décision : « J.BURGER GEANT NATUR » (1,08 €), « IV.TAB.CH.BLC/SPEC/F » (2,49 €), « PAT TRANCHES CROQMON » (1,19 €), comptés « Hors liste ».

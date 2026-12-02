@@ -10574,5 +10574,59 @@
     "montant": -1.35
    }
   ]
+ },
+ "02-12-2026": {
+  "date": 1796228280000,
+  "articles": [
+   {
+    "libelle": "HERTA BACON SUPERP.1",
+    "prix": 2.02,
+    "quantite": 1,
+    "total": 2.02
+   },
+   {
+    "libelle": "ST ELOI FRIT PATATE",
+    "prix": 3.11,
+    "quantite": 1,
+    "total": 3.11
+   },
+   {
+    "libelle": "J.BURGER GEANT NATUR",
+    "prix": 1.08,
+    "quantite": 1,
+    "total": 1.08
+   },
+   {
+    "libelle": "M&M'S PEANUT POCHON",
+    "prix": 3.4,
+    "quantite": 1,
+    "total": 3.4
+   },
+   {
+    "libelle": "IVORIA CHOC.BLC NOIS",
+    "prix": 2.55,
+    "quantite": 1,
+    "total": 2.55
+   },
+   {
+    "libelle": "IV.TAB.CH.BLC/SPEC/F",
+    "prix": 2.49,
+    "quantite": 1,
+    "total": 2.49
+   },
+   {
+    "libelle": "PAT TRANCHES CROQMON",
+    "prix": 1.19,
+    "quantite": 1,
+    "total": 1.19
+   },
+   {
+    "libelle": "M&M'S PEANUT POCHON",
+    "prix": 3.4,
+    "quantite": 1,
+    "total": 3.4
+   }
+  ],
+  "remises": []
  }
 }
