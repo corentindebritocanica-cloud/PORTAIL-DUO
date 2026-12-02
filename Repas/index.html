@@ -104,6 +104,13 @@ ul.shop{columns:2 220px;padding-left:18px}
   <section class="gauge" id="gauge" aria-live="polite"></section>
   <div id="slots"></div>
 
+  <section class="gauge" style="margin-top:26px">
+    <h2>Mettre dans les courses</h2>
+    <p class="note" style="margin:0">Coche dans l'app Course, liste « Lisa repas », tout ce qu'il faut du <span id="co-du"></span> au ven. 11, avec les quantités. À refaire si les choix changent.</p>
+    <button class="btn" id="bcourses">Mettre dans les courses</button>
+    <p class="note" id="co-msg" aria-live="polite" style="margin:0"></p>
+  </section>
+
   <details>
     <summary>Règles post-opération</summary>
     <ul>
@@ -226,6 +233,45 @@ function shop(){const tot={};for(const d of D){const p=S.plan[d.id]||{};for(cons
 $('shop').innerHTML=Object.entries(tot).sort((a,b)=>ING[a[0]][0].localeCompare(ING[b[0]][0])).map(([k,q])=>`<li>${ING[k][0]} : <b>${ING[k][5]==='u'?Math.ceil(q)+' œufs':Math.round(q)+(ING[k][5]==='ml'?' ml':' g')}</b></li>`).join('')}
 function render(){tabs();gauge();slots();shop();$('tk').value=S.tg.k;$('tp').value=S.tg.p;$('tl').value=S.tg.l}
 const sync=t=>{$('sync').textContent=t};
+/* ---------- COURSES (02/12/2026) : liste « Lisa repas » de l'app Course ----------
+   Modèle de Course (Course/README.md) : produits/{id} = { nom, quantite (texte), rayonId, aAcheter, achete, compteur, listeId }.
+   Produit existant (même nom, sans accents ni casse) réutilisé, sinon créé dans le rayon indiqué.
+   Un produit déjà coché par une AUTRE liste n'est pas touché (signalé). Les produits de « Lisa repas » qui ne servent
+   plus sont décochés. COURSES[ingrédient] = [[nom du produit, rayon si création, facteur poids recette → achat, unité]] */
+const LISTE_ID='lisa-repas';
+const COURSES={skyr:[['Skyr','Crèmerie',1,'g']],whey:[['Protéines (poudre)','Viandes & poissons',1,'g']],
+pb:[['Beurre de cacahuète 100 % lisse','Épicerie sucrée',1,'g']],comp:[['Compotes pommes / pomme-vanille','Gâteaux',1,'g']],
+miel:[['Miel','Épicerie sucrée',1,'g']],coco:[['Lait de coco','Crèmerie',1,'ml']],ban:[['Bananes','Fruits & légumes',1.5,'g']],
+oeuf:[['Œufs','Fromage',1,'u']],huile:[["Huile d'olive",'Épicerie salée',1,'ml']],ppdt:[['Pommes de terre','Fruits & légumes',.9,'g']],
+vcour:[['Courgettes','Fruits & légumes',.8,'g']],cour:[['Courgettes','Fruits & légumes',1.15,'g']],hr:[['Haricot rouge','Conserve',1,'boite']],
+car:[['Carottes','Fruits & légumes',1.1,'g']],cab:[['Cabillaud / colin','Viandes & poissons',1.25,'g']],riz:[['Riz blanc','Épicerie salée',1/2.8,'g']],
+rata:[['Courgettes','Fruits & légumes',.5,'g'],['Aubergine','Fruits & légumes',.45,'g'],['Coulis de tomate (passé)','Conserve',.2,'g']],
+pou:[['Poulet','Viandes & poissons',1.33,'g']],pdouce:[['Patate douce','Fruits & légumes',1.1,'g']],butt:[['Butternut','Fruits & légumes',1.3,'g']],
+lent:[['Lentilles corail','Épicerie salée',1/2.5,'g']],fb:[['Fromage blanc 0 %','Crèmerie',1,'g']],lait:[['Lait demi-écrémé','Crèmerie',1,'ml']],
+avo:[['Avoine','Épicerie sucrée',1,'g']],thon:[['Thon','Viandes & poissons',1,'g']],tofu:[['Tofu soyeux','Crèmerie',1,'g']],
+jam:[['Jambon blanc','Charcuterie',1,'g']],pates:[['Coquillettes cuisson 3 min','Épicerie salée',1/2.5,'g']],sau:[['Saumon','Viandes & poissons',1.25,'g']],
+epi:[['Épinards hachés surgelés','Surgelés',1,'g']]};
+const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/gi,'oe').toLowerCase().trim();
+const fmtQ=(q,u)=>{if(u==='u')return Math.ceil(q)+' œufs';if(u==='boite')return Math.ceil(q/250)+' boîte'+(Math.ceil(q/250)>1?'s':'')+' (250 g égouttés)';
+const big=u==='ml'?['ml','L']:['g','kg'];if(q>=1000)return (Math.round(q/100)/10).toString().replace('.',',')+' '+big[1];return Math.max(50,Math.ceil(q/50)*50)+' '+big[0]};
+function besoins(){const tot={};for(const d of D){if(d.d<auj)continue;const p=S.plan[d.id]||{};for(const s of slotsOf(d)){const c=p[s];if(!c||!MB[c.id])continue;
+for(const[k,q]of MB[c.id].i)for(const[nom,ray,f,u]of(COURSES[k]||[])){const t=tot[nom]||(tot[nom]={nom,ray,u,q:0});t.q+=(ING[k][5]==='u'?q:q*f)*c.x}}}return Object.values(tot)}
+let fsRef=null;
+async function versCourses(){if(!fsRef){$('co-msg').textContent='Connecte-toi d’abord.';return}
+const b=$('bcourses');b.disabled=true;$('co-msg').textContent='Envoi vers Course…';
+try{const[ps,rs,ls]=await Promise.all([fsRef.collection('produits').get(),fsRef.collection('rayons').get(),fsRef.collection('listes').doc(LISTE_ID).get()]);
+const rayons={};rs.forEach(r=>rayons[norm(r.data().nom)]=r.id);const parNom={};ps.forEach(p=>{const n=norm(p.data().nom);if(!parNom[n])parNom[n]={id:p.id,...p.data()}});
+const batch=fsRef.batch(),vus=new Set();let ajout=0,cree=0;const ailleurs=[];
+if(!ls.exists)batch.set(fsRef.collection('listes').doc(LISTE_ID),{nom:'Lisa repas',couleur:'#ff3d7e',ordre:Date.now()});
+for(const t of besoins()){const qte=fmtQ(t.q,t.u),ex=parNom[norm(t.nom)];
+if(ex){vus.add(ex.id);if(ex.aAcheter&&!ex.achete&&ex.listeId&&ex.listeId!==LISTE_ID){ailleurs.push(t.nom);continue}
+batch.update(fsRef.collection('produits').doc(ex.id),{aAcheter:true,achete:false,listeId:LISTE_ID,quantite:qte});ajout++}
+else{const ray=rayons[norm(t.ray)]||Object.values(rayons)[0];batch.set(fsRef.collection('produits').doc(),{nom:t.nom,rayonId:ray,quantite:qte,aAcheter:true,achete:false,compteur:0,listeId:LISTE_ID});cree++}}
+let retire=0;ps.forEach(p=>{const v=p.data();if(v.listeId===LISTE_ID&&v.aAcheter&&!v.achete&&!vus.has(p.id)){batch.update(p.ref,{aAcheter:false});retire++}});
+await batch.commit();
+$('co-msg').textContent=`C'est dans Course : ${ajout+cree} articles (${cree} créés)${retire?`, ${retire} retirés`:''}.`+(ailleurs.length?` Déjà cochés dans une autre liste, laissés tels quels : ${ailleurs.join(', ')}.`:'')}
+catch(e){console.warn('[repas→course]',e);$('co-msg').textContent='Échec de l’envoi (réseau ou connexion).'}
+b.disabled=false}
 const jours=()=>D.map(d=>{const t=dayTot(d);return{d:d.d,l:d.l,k:Math.round(t[0]),p:Math.round(t[1]),li:Math.round(t[3])}});
 /* Enregistrement : aperçu local immédiat + document portail/repas (regroupé 600 ms). jours = résumé lu par le Portail. */
 function save(){try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}
@@ -240,14 +286,16 @@ if(b.dataset.q){const c=p[s];if(!c)return;c.x=Math.min(2,Math.max(.5,c.x+.25*b.d
 else if('m'in b.dataset){if(b.dataset.m)p[s]={id:b.dataset.m,x:p[s]?.x||1};else delete p[s]}
 const y=scrollY;render();scrollTo(0,y);save()});
 for(const[id,k]of[['tk','k'],['tp','p'],['tl','l']])$(id).addEventListener('change',e=>{const v=+e.target.value;if(v>0){S.tg[k]=v;render();save()}});
+$('bcourses').addEventListener('click',versCourses);
 $('brst').addEventListener('click',()=>{S=fresh();render();save();$('msg').textContent='Plan de base rétabli.'});
 try{const a=JSON.parse(localStorage.getItem(CLE));if(a)S=clean(a)}catch(e){}
 render();
+{const x=D.find(d=>d.d>=auj)||D[7];$('co-du').textContent=x.l.toLowerCase()}
 /* Firebase : SDK en defer, donc démarré au DOMContentLoaded. Compte e-mail du duo (règles : portail/* réservé au compte). */
 document.addEventListener('DOMContentLoaded',()=>{
 if(typeof firebase==='undefined'){sync('Hors ligne');return}
 firebase.initializeApp({apiKey:"AIzaSyCc12HZotF_AmmPHvSr0eXBYWOLSnBOONw",authDomain:"course-app-36e9d.firebaseapp.com",projectId:"course-app-36e9d",storageBucket:"course-app-36e9d.firebasestorage.app",messagingSenderId:"55041357024",appId:"1:55041357024:web:48ee2d71b97dc15c55cc85"});
-const auth=firebase.auth(),fs=firebase.firestore();
+const auth=firebase.auth(),fs=firebase.firestore();fsRef=fs;
 const pret=fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 $('cx-form').addEventListener('submit',e=>{e.preventDefault();const m=$('cx-mail').value.trim(),p=$('cx-mdp').value;
 if(!m||!p){$('cx-err').textContent='E-mail et mot de passe requis.';return}

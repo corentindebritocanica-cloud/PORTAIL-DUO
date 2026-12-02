@@ -630,3 +630,6 @@ Audit à 20 relecteurs + 5 vérificateurs. Corrigé :
 - 147,02 € (61 articles, remises −7,51 €) ajouté ; 32 tickets au total ; 33 produits mis à jour. Payé : 25,00 € TRD Sodexo + 122,02 € carte prépayée.
 - « LE GAUL.CORDON BLEU » rattaché à « Cordon bleu » ; « CHAMPIGNON BLOND GEA » → « Champignons » (kg). « KIWI BARQUETTE 1KG P » enregistré au kg (3,89 €/kg) pour ne pas le mélanger avec le prix à la pièce.
 - Repéré : à l'import dans l'app, `g` (dépenses par groupe) ne compte qu'une ligne par libellé (`parLibelle`, dernière ligne gagne) → sous-estimé si un libellé apparaît plusieurs fois. Non corrigé (ticket posé côté serveur avec toutes les lignes).
+
+## Liste « Lisa repas » — écrite par /Repas/ (TEMPORAIRE, 02/12/2026)
+La page temporaire `/Repas/` (voir README racine, « Repas ») écrit dans les collections de Course : document `listes/lisa-repas` et coches `aAcheter` / `listeId` / `quantite` sur des produits existants, plus quelques produits créés (Beurre de cacahuète, Miel, Huile d'olive, Courgettes, Cabillaud / colin, Aubergine, Coulis de tomate, Butternut, Lentilles corail, Fromage blanc 0 %, Lait demi-écrémé, Tofu soyeux, Saumon, Épinards hachés surgelés — seulement s'ils servent au plan). Même forme de document que l'ajout de Course (`achete:false`, `compteur:0`). Aucune modification du code de Course.
