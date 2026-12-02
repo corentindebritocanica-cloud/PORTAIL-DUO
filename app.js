@@ -363,6 +363,19 @@
       pied('re-maj', d);
     }
 
+    /* TEMPORAIRE (02/12/2026) — Repas de Lisa : portail/repas = { maj, fin:'AAAA-MM-JJ', jours:[{ d, l, k, p, li }], … }
+       (écrit par /Repas/). Bandeau affiché jusqu'à `fin` inclus, puis caché tout seul. */
+    function afficherRepas(d){
+      const lien = el('repas-lien');
+      const n = new Date(), auj = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+      const fin = texte(d && d.fin, 10);
+      if (!fin || auj > fin) { lien.hidden = true; return; }
+      const jour = (Array.isArray(d.jours) ? d.jours : []).find((x) => x && x.d === auj);
+      const k = entier(jour && jour.k, 0, 9999), p = entier(jour && jour.p, 0, 999), l = entier(jour && jour.li, 0, 999);
+      el('rp-txt').textContent = k !== null && p !== null && l !== null ? "Aujourd'hui : " + k + ' kcal · P ' + p + ' g · L ' + l + ' g' : 'Plan de la semaine';
+      lien.hidden = false;
+    }
+
     function afficher(){
       const j = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
       el('dash-date').textContent = j.charAt(0).toUpperCase() + j.slice(1);
@@ -372,6 +385,7 @@
       afficherTodo(resume.todo);
       afficherDanse(resume.danse);
       afficherRecettes(resume.recettes);
+      afficherRepas(resume.repas);   /* TEMPORAIRE (02/12/2026) */
       document.querySelector('.dash').classList.toggle('chargement', !charge);   /* lot 3 : chiffres en blocs gris */
     }
 

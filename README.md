@@ -1068,3 +1068,10 @@ Audit à 20 relecteurs + 5 vérificateurs (détail par app dans chaque README). 
 
 ## Recettes (11/11/2026)
 App de recettes partagées dans `/Recettes/` (voir `Recettes/README.md`). Collection `recettes` + résumé `portail/recettes`, règles Firestore publiées par l'API le 11/11/2026. Portail : 6e vitre de la pile (`verre.css` passe à 6 rangs, `padding-bottom` 330 px). Workflow auto-version étendu à `Recettes/`.
+
+## Repas — TEMPORAIRE (02/12/2026)
+Page `/Repas/index.html` (un seul fichier, pas de sw.js ni manifest) : choix des repas de Lisa après l'opération des dents de sagesse, du 04 au 11/12/2026, avec jauge calories / protéines / lipides.
+- **Données** : un seul document `portail/repas` = `{ maj, fin, tg, plan, jours:[{ d, l, k, p, li }] }`. Pas de nouvelle collection : `portail/*` est déjà réservé au compte du duo dans `firestore.rules` (rien à publier).
+- **Portail** : bandeau `#repas-lien` au-dessus de la pile (`index.html`, `afficherRepas()` dans `app.js`, `.repas-lien` dans `style.css`), caché automatiquement après la date `fin`.
+- **sw.js racine** : `Repas` ajouté aux sous-apps (et `Recettes`, oublié depuis le 11/11/2026).
+- **Retrait** (après le 11/12/2026) : supprimer `/Repas/`, le bandeau et `afficherRepas()`, `Repas` dans la regex `isSubApp` de `sw.js`, cette section, puis le document `portail/repas` (console Firebase).

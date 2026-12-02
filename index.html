@@ -45,6 +45,14 @@
       <p class="dash-date" id="dash-date"></p>
     </div>
 
+    <!-- TEMPORAIRE (02/12/2026) : Repas de Lisa (dents de sagesse, 4 → 11/12/2026). Lit portail/repas,
+         caché après la date `fin`. À retirer avec /Repas/ (voir README, « Repas — temporaire »). -->
+    <a class="repas-lien" href="./Repas/" id="repas-lien" hidden>
+      <span class="repas-titre">Repas de Lisa</span>
+      <span class="repas-txt" id="rp-txt"></span>
+      <span class="choice-chev">›</span>
+    </a>
+
     <!-- Tableau de bord : chaque carte ouvre son app ; les chiffres viennent de `portail/<app>` dans la base
          de Courses (voir README). Tout le texte dynamique est écrit avec textContent, jamais innerHTML :
          ces documents ne sont pas de confiance.

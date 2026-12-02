@@ -19,6 +19,18 @@
 
 ---
 
+## 🧭 Service worker du Portail et nouvelles apps (02/12/2026)
+
+### 02/12/2026 — Portail / Recettes — le service worker racine interceptait les fichiers de Recettes
+**Symptôme** : aucun signalé ; repéré à la lecture de `sw.js` en ajoutant la page temporaire `/Repas/`.
+**Fausses pistes explorées** : aucune.
+**Cause racine** : la regex `isSubApp` de `sw.js` (racine) listait Muscu, Budget, Course, Todo, Danse, mais pas `Recettes` (ajoutée le 11/11/2026). Le service worker du Portail (portée `/`) servait donc depuis SON cache les fichiers de `/Recettes/` déjà vus, avec repli sur l'`index.html` du Portail hors ligne : risque de vieille version de Recettes ou de page du Portail à la place.
+**Solution** : `Recettes` (et `Repas`) ajoutés à la regex.
+**Leçon généralisable** : toute nouvelle app = son dossier dans `isSubApp` de `sw.js` racine ET dans `.github/workflows/auto-version.yml`. À cocher à chaque création d'app.
+**Fichiers touchés** : `sw.js`, `README.md`
+
+---
+
 ## 📱 Feuille de saisie cachée par le clavier iPhone (27/11/2026)
 
 ### 27/11/2026 — Budget — la fenêtre « Nouvelle dépense » (feuille qui monte du bas) passait sous le clavier
