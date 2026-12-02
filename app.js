@@ -368,11 +368,11 @@
     function afficherRepas(d){
       const lien = el('repas-lien');
       const n = new Date(), auj = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-      const fin = texte(d && d.fin, 10);
-      if (!fin || auj > fin) { lien.hidden = true; return; }
+      const fin = texte(d && d.fin, 10) || '2026-12-11';   /* visible même avant la 1re ouverture de /Repas/ */
+      if (auj > fin) { lien.hidden = true; return; }
       const jour = (Array.isArray(d.jours) ? d.jours : []).find((x) => x && x.d === auj);
       const k = entier(jour && jour.k, 0, 9999), p = entier(jour && jour.p, 0, 999), l = entier(jour && jour.li, 0, 999);
-      el('rp-txt').textContent = k !== null && p !== null && l !== null ? "Aujourd'hui : " + k + ' kcal · P ' + p + ' g · L ' + l + ' g' : 'Plan de la semaine';
+      el('rp-txt').textContent = k !== null && p !== null && l !== null ? "Aujourd'hui : " + k + ' kcal · P ' + p + ' g · L ' + l + ' g' : (d ? 'Plan de la semaine' : 'Choisir les repas');
       lien.hidden = false;
     }
 
