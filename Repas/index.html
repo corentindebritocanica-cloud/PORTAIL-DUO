@@ -289,16 +289,16 @@ const COURSES={skyr:[['Skyr','Crèmerie',1,'g']],whey:[['Protéines (poudre)','V
 pb:[['Beurre de cacahuète 100 % lisse','Épicerie sucrée',1,'g']],comp:[['Compotes pommes / pomme-vanille','Gâteaux',1,'g']],
 miel:[['Miel','Épicerie sucrée',1,'g']],coco:[['Lait de coco','Crèmerie',1,'ml']],ban:[['Bananes','Fruits & légumes',1.5,'g']],
 oeuf:[['Œufs','Fromage',1,'u']],huile:[["Huile d'olive",'Épicerie salée',1,'ml']],ppdt:[['Pommes de terre','Fruits & légumes',.9,'g']],
-vcour:[['Courgettes','Fruits & légumes',.8,'g']],cour:[['Courgettes','Fruits & légumes',1.15,'g']],hr:[['Haricot rouge','Conserve',1,'boite']],
+vcour:[['Courgettes','Fruits & légumes',.8,'pc230']],cour:[['Courgettes','Fruits & légumes',1.15,'pc230']],hr:[['Haricot rouge','Conserve',1,'boite']],
 car:[['Carottes','Fruits & légumes',1.1,'g']],cab:[['Cabillaud / colin','Viandes & poissons',1.25,'g']],riz:[['Riz blanc','Épicerie salée',1/2.8,'g']],
-rata:[['Courgettes','Fruits & légumes',.5,'g'],['Aubergine','Fruits & légumes',.45,'g'],['Coulis de tomate (passé)','Conserve',.2,'g']],
-pou:[['Poulet','Viandes & poissons',1.33,'g']],pdouce:[['Patate douce','Fruits & légumes',1.1,'g']],butt:[['Butternut','Fruits & légumes',1.3,'g']],
+rata:[['Courgettes','Fruits & légumes',.5,'pc230'],['Aubergine','Fruits & légumes',.45,'g'],['Coulis de tomate (passé)','Conserve',.2,'g']],
+pou:[['Poulet','Viandes & poissons',1.33,'g']],pdouce:[['Patate douce','Fruits & légumes',1.1,'g']],butt:[['Butternut','Fruits & légumes',1.3,'pc1000']],
 lent:[['Lentilles corail','Épicerie salée',1/2.5,'g']],fb:[['Fromage blanc 0 %','Crèmerie',1,'g']],lait:[['Lait demi-écrémé','Crèmerie',1,'ml']],
 avo:[['Avoine','Épicerie sucrée',1,'g']],thon:[['Thon','Viandes & poissons',1,'g']],tofu:[['Tofu soyeux','Crèmerie',1,'g']],
 jam:[['Jambon blanc','Charcuterie',1,'g']],pates:[['Coquillettes cuisson 3 min','Épicerie salée',1/2.5,'g']],sau:[['Saumon','Viandes & poissons',1.25,'g']],sem:[['Semoule fine','Épicerie salée',1/2.5,'g']],
 epi:[['Épinards hachés surgelés','Surgelés',1,'g']]};
 const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/gi,'oe').toLowerCase().trim();
-const fmtQ=(q,u)=>{if(u==='u')return Math.ceil(q)+' œufs';if(u==='boite')return Math.ceil(q/250)+' boîte'+(Math.ceil(q/250)>1?'s':'')+' (250 g égouttés)';
+const fmtQ=(q,u)=>{if(u&&u.startsWith('pc')){const p=+u.slice(2),k=Math.max(1,Math.ceil(q/p-.05));return k+(p>=1000?' butternut'+(k>1?'s':''):' courgette'+(k>1?'s':'')+' moyenne'+(k>1?'s':''))+' (≈ '+(Math.round(q/100)/10).toString().replace('.',',')+' kg)'}if(u==='u')return Math.ceil(q)+' œufs';if(u==='boite')return Math.ceil(q/250)+' boîte'+(Math.ceil(q/250)>1?'s':'')+' (250 g égouttés)';
 const big=u==='ml'?['ml','L']:['g','kg'];if(q>=1000)return (Math.round(q/100)/10).toString().replace('.',',')+' '+big[1];return Math.max(50,Math.ceil(q/50)*50)+' '+big[0]};
 function besoins(){const tot={};for(const d of D){if(d.d<auj)continue;const p=S.plan[d.id]||{};for(const s of slotsOf(d)){if(s==='pdj'&&S.sansPdj)continue;const c=p[s];if(!c||!MB[c.id])continue;
 for(const[k,q]of MB[c.id].i)for(const[nom,ray,f,u]of(COURSES[k]||[])){const t=tot[nom]||(tot[nom]={nom,ray,u,q:0});t.q+=(ING[k][5]==='u'?q:q*f)*c.x*fois(s)}}}
