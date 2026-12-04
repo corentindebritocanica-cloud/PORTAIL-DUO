@@ -640,4 +640,4 @@ La page temporaire `/Repas/` (voir README racine, « Repas ») écrit dans les c
 
 ### Ticket du 04/12/2026
 - 135,82 € (51 articles) : 34 tickets, 29 prix mis à jour. Libellés rattachés : Quatre quarts, Riz Basmati (Lustucru), Hipro vanille, Lentilles corail, Fromage blanc 0 %, Lait demi-écrémé, Butternut, Carottes (sachet 1,5 kg → diviseur 1,5, prix au kg). Dépense Budget du 04/12 (Mixte : 90,00 € 💵 + 21,18 € 🎁 + 24,64 € 🎫) + notification aux 2 téléphones.
-- En attente : « IVORIA CHOCOLAT BLAN » (2,31 €) et « PDT FOUR PUREE POTAG » (3,99 €), comptés « Hors liste ».
+- « IVORIA CHOCOLAT BLAN » et « PDT FOUR PUREE POTAG » ignorés toujours (`libellesIgnores`).
