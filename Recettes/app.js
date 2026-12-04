@@ -115,6 +115,7 @@ function renderChips(){
 }
 function render(){
   renderChips();
+  renderPlanning();   /* TEMPORAIRE (04/12/2026) */
   const liste = $('liste'), vide = $('vide');
   if (!state.charge){
     liste.innerHTML = '<div class="squelette"></div><div class="squelette"></div><div class="squelette"></div>';
@@ -130,6 +131,40 @@ function render(){
   vide.hidden = l.length > 0;
   if (!l.length) vide.textContent = Object.keys(state.recettes).length ? 'Aucune recette ne correspond.' : 'Aucune recette pour l\'instant. Touche + pour ajouter la première.';
 }
+
+/* ---------- TEMPORAIRE (04/12/2026) : planning « Dents Lisa » ----------
+   Recettes de la catégorie « Dents Lisa » dont le titre commence par « N · » (N = numéro ci-dessous).
+   Jours passés masqués, jour courant en tête et surligné ; tout le bloc disparaît après le 11/12/2026.
+   Pour retirer : ce bloc, l'appel dans render(), #planning (index.html) et .planning (style.css). */
+const PLANNING = [
+  { d: '2026-12-04', l: 'Vendredi 4', soir: 1, prep: 'Soir de l’opération : repas froid.' },
+  { d: '2026-12-05', l: 'Samedi 5', midi: 2, soir: 3, prep: 'Le matin : cuire le flan du soir. Samedi ou dimanche matin : le lot de dhal de la semaine.' },
+  { d: '2026-12-06', l: 'Dimanche 6', midi: 4, soir: 5, prep: 'Velouté : en faire 4 portions (sans le skyr) pour mercredi.' },
+  { d: '2026-12-07', l: 'Lundi 7', midi: 4, soir: 6 },
+  { d: '2026-12-08', l: 'Mardi 8', midi: 4, soir: 7 },
+  { d: '2026-12-09', l: 'Mercredi 9', midi: 4, soir: 5, prep: 'Velouté de dimanche : ajouter le skyr au moment de servir.' },
+  { d: '2026-12-10', l: 'Jeudi 10', midi: 4, soir: 8 },
+  { d: '2026-12-11', l: 'Vendredi 11', midi: 4, soir: 7 }
+];
+function renderPlanning(){
+  const bloc = $('planning'), n = new Date();
+  const auj = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  const parNum = {};
+  Object.keys(state.recettes).forEach((id) => { const r = state.recettes[id], m = /^(\d+) · .*? — (.+)$/.exec(r.titre || '');
+    if (r.categorie === 'Dents Lisa' && m) parNum[m[1]] = { id, nom: m[2] }; });
+  const jours = PLANNING.filter((j) => j.d >= auj);
+  const visible = state.charge && jours.length && !state.recherche && (state.filtre === 'toutes' || state.filtre === 'Dents Lisa') && Object.keys(parNum).length;
+  bloc.hidden = !visible; if (!visible) return;
+  const ligne = (moment, num) => { const r = parNum[num]; if (!r) return '';
+    return `<button type="button" class="pl-plat" data-id="${esc(r.id)}"><span class="pl-moment">${moment}</span><span class="pl-nom">${esc(r.nom)}</span><span class="pl-chev">›</span></button>`; };
+  bloc.innerHTML = '<h2>Planning dents Lisa</h2>' + jours.map((j) => `
+    <div class="pl-jour${j.d === auj ? ' auj' : ''}">
+      <div class="pl-tete"><strong>${j.d === auj ? 'Aujourd’hui · ' : ''}${j.l}</strong></div>
+      ${j.midi ? ligne('Midi · Lisa', j.midi) : ''}${ligne('Soir · pour 2', j.soir)}
+      ${j.prep ? `<p class="pl-prep">${esc(j.prep)}</p>` : ''}
+    </div>`).join('');
+}
+$('planning').addEventListener('click', (e) => { const b = e.target.closest('.pl-plat'); if (b) ouvrirFiche(b.dataset.id); });
 
 /* ---------- Fiche ---------- */
 function ouvrirFiche(id){

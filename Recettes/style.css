@@ -129,3 +129,19 @@ main{ flex:1 0 auto; padding:0 16px calc(110px + var(--safe-bottom)); }
 
 .meta.nutri{ color:#12b981; }
 .ligne.nutri{ gap:8px; } .ligne.nutri .champ{ font-size:12px; } .ligne.nutri input{ padding:11px 8px; }
+
+/* TEMPORAIRE (04/12/2026) — planning « Dents Lisa » (voir app.js, renderPlanning). */
+.planning{ margin-bottom:18px; }
+.planning h2{ margin:0 0 10px; font-size:18px; }
+.pl-jour{ background:var(--card); border:1px solid var(--border); border-radius:var(--r-lg); padding:12px 14px 8px; margin-bottom:10px; }
+.pl-jour.auj{ border:2px solid var(--lisa); background:rgba(var(--lisa-rgb),.08); }
+.pl-tete strong{ font-size:16px; }
+.pl-jour.auj .pl-tete strong{ color:var(--lisa); }
+.pl-plat{ display:grid; grid-template-columns:7.2em minmax(0,1fr) 12px; align-items:center; gap:8px; width:100%; min-height:48px;
+  padding:8px 0; border:0; border-top:1px solid var(--border); background:none; color:inherit; text-align:left; }
+.pl-plat:first-of-type{ margin-top:8px; }
+.pl-moment{ font-size:12.5px; font-weight:700; color:var(--text-dim); }
+.pl-nom{ font-size:15.5px; font-weight:700; line-height:1.25; }
+.pl-chev{ color:var(--text-dim); }
+.pl-prep{ margin:6px 0 4px; font-size:13px; color:var(--four); }
+

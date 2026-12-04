@@ -23,3 +23,6 @@ Une recette a une LISTE de cuissons (ex. poêle puis four). Modes : four classiq
 - Style autonome (`style.css`, jetons de la charte, sombre uniquement) : `verre.css` n'est pas branché (ses règles visent Course/Todo). À faire si on veut le même habillage.
 - Portail : 6e vitre (orange, `verre.css` : pile à 6 rangs, `--dy` de devant 330 px). Bouton « + » → `?saisie=recette`.
 - Icônes générées (bol orange) : à remplacer si besoin.
+
+## Planning « Dents Lisa » — TEMPORAIRE (04/12/2026)
+Bloc `#planning` en tête de liste (filtre Toutes ou « Dents Lisa », sans recherche) : un jour par carte du 04 au 11/12/2026, midi (Lisa) et soir (pour 2), conseils de préparation, jour courant surligné en rose, jours passés masqués, bloc caché après le 11/12. Table `PLANNING` dans `app.js` (numéros = préfixe « N · » des titres des 8 recettes de la catégorie « Dents Lisa », écrites par Claude avec `nutrition` par portion de Lisa). À retirer : `renderPlanning()` et son appel, `#planning`, `.planning`/`.pl-*` dans `style.css`.
