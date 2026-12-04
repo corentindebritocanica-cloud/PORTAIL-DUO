@@ -10628,5 +10628,241 @@
    }
   ],
   "remises": []
+ },
+ "04-12-2026": {
+  "date": 1796405820000,
+  "articles": [
+   {
+    "libelle": "TRANQUILLE FLEUR LIT",
+    "prix": 4.64,
+    "quantite": 1,
+    "total": 4.64
+   },
+   {
+    "libelle": "FOU.DOR GACHE TRAN P",
+    "prix": 3.03,
+    "quantite": 1,
+    "total": 3.03
+   },
+   {
+    "libelle": "KE.QUATRE QUART PUR",
+    "prix": 3.76,
+    "quantite": 1,
+    "total": 3.76
+   },
+   {
+    "libelle": "HARRYS100%MIE NATURE",
+    "prix": 2.1,
+    "quantite": 3,
+    "total": 6.3
+   },
+   {
+    "libelle": "ST ELOI HARICOT ROUG",
+    "prix": 1.39,
+    "quantite": 1,
+    "total": 1.39
+   },
+   {
+    "libelle": "LUSTU RIZ BASMATI SA",
+    "prix": 3.38,
+    "quantite": 1,
+    "total": 3.38
+   },
+   {
+    "libelle": "DELACRE CIGARETTES R",
+    "prix": 1.92,
+    "quantite": 1,
+    "total": 1.92
+   },
+   {
+    "libelle": "KIWI BARQUETTE 1KG P",
+    "prix": 3.89,
+    "quantite": 1,
+    "total": 3.89
+   },
+   {
+    "libelle": "DANONE COTT CHEESE 4",
+    "prix": 4.01,
+    "quantite": 1,
+    "total": 4.01
+   },
+   {
+    "libelle": "PP.COMP.GDE.POM/VAN.",
+    "prix": 2.14,
+    "quantite": 1,
+    "total": 2.14
+   },
+   {
+    "libelle": "LOR VANILLE CAFE 10C",
+    "prix": 3.6,
+    "quantite": 1,
+    "total": 3.6
+   },
+   {
+    "libelle": "A.VERT LIQ VSL AMAND",
+    "prix": 1.88,
+    "quantite": 1,
+    "total": 1.88
+   },
+   {
+    "libelle": "PP.COMP.GDE.POM/VAN.",
+    "prix": 2.14,
+    "quantite": 1,
+    "total": 2.14
+   },
+   {
+    "libelle": "HIPRO DESSERT VANILL",
+    "prix": 1.86,
+    "quantite": 3,
+    "total": 5.58
+   },
+   {
+    "libelle": "PAT SKYR NATURE 450G",
+    "prix": 1.89,
+    "quantite": 1,
+    "total": 1.89
+   },
+   {
+    "libelle": "PAT SKYR NATURE 450G",
+    "prix": 1.89,
+    "quantite": 1,
+    "total": 1.89
+   },
+   {
+    "libelle": "S/B 30OEUFS FRAIS TS",
+    "prix": 5.02,
+    "quantite": 1,
+    "total": 5.02
+   },
+   {
+    "libelle": "LOR VANILLE CAFE 10C",
+    "prix": 3.6,
+    "quantite": 1,
+    "total": 3.6
+   },
+   {
+    "libelle": "MYRTILLE BARQUETTE 1",
+    "prix": 2.99,
+    "quantite": 1,
+    "total": 2.99
+   },
+   {
+    "libelle": "*LEERDAMMER 20T 450G",
+    "prix": 5.32,
+    "quantite": 1,
+    "total": 5.32
+   },
+   {
+    "libelle": "ELOI LENTILLCORAIL B",
+    "prix": 2.35,
+    "quantite": 1,
+    "total": 2.35
+   },
+   {
+    "libelle": "PAT FGE BLANC 0% 1KG",
+    "prix": 1.85,
+    "quantite": 1,
+    "total": 1.85
+   },
+   {
+    "libelle": "PP.COMP.GDE.POM/VAN.",
+    "prix": 2.14,
+    "quantite": 1,
+    "total": 2.14
+   },
+   {
+    "libelle": "IVORIA CHOCOLAT BLAN",
+    "prix": 2.31,
+    "quantite": 1,
+    "total": 2.31
+   },
+   {
+    "libelle": "MONTFLEURI BEURRE 60",
+    "prix": 1.95,
+    "quantite": 1,
+    "total": 1.95
+   },
+   {
+    "libelle": "PATURAGES COULOMMIER",
+    "prix": 2.16,
+    "quantite": 1,
+    "total": 2.16
+   },
+   {
+    "libelle": "RANOU MON PARIS DD T",
+    "prix": 1.68,
+    "quantite": 4,
+    "total": 6.72
+   },
+   {
+    "libelle": "PPX FILET PLT JNE SA",
+    "prix": 10.81,
+    "quantite": 1,
+    "total": 10.81
+   },
+   {
+    "libelle": "PPX FILET PLT JNE SA",
+    "prix": 11.04,
+    "quantite": 1,
+    "total": 11.04
+   },
+   {
+    "libelle": "DANONE COTT CHEESE 4",
+    "prix": 4.01,
+    "quantite": 1,
+    "total": 4.01
+   },
+   {
+    "libelle": "PAT SKYR NATURE 450G",
+    "prix": 1.89,
+    "quantite": 1,
+    "total": 1.89
+   },
+   {
+    "libelle": "PAT LAIT 1/2EC BK 1L",
+    "prix": 1.0,
+    "quantite": 1,
+    "total": 1.0
+   },
+   {
+    "libelle": "POIVRON ROUGE VRAC S",
+    "prix": 5.49,
+    "quantite": 0.695,
+    "total": 3.82,
+    "unite": "kg"
+   },
+   {
+    "libelle": "BUTTERNUT PIECE PE",
+    "prix": 1.49,
+    "quantite": 1,
+    "total": 1.49
+   },
+   {
+    "libelle": "OIGNON JAUNE VRAC",
+    "prix": 2.99,
+    "quantite": 0.235,
+    "total": 0.7,
+    "unite": "kg"
+   },
+   {
+    "libelle": "CONCOMBRE PIECE",
+    "prix": 0.99,
+    "quantite": 7,
+    "total": 6.93
+   },
+   {
+    "libelle": "PDT FOUR PUREE POTAG",
+    "prix": 3.99,
+    "quantite": 1,
+    "total": 3.99
+   },
+   {
+    "libelle": "CAROTTE SACHET 1.5KG",
+    "prix": 2.29,
+    "quantite": 1,
+    "total": 2.29
+   }
+  ],
+  "remises": []
  }
 }

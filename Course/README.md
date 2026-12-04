@@ -637,3 +637,7 @@ La page temporaire `/Repas/` (voir README racine, « Repas ») écrit dans les c
 ### Ticket du 02/12/2026
 - 19,24 € (8 articles) : 33 tickets au total, 3 prix mis à jour. « HERTA BACON SUPERP.1 » rattaché à « Bacon ». Dépense Budget du 02/12 (Mixte : 12,44 € 🎫 + 6,80 € 🎁) et notification envoyée aux 2 téléphones.
 - « J.BURGER GEANT NATUR » → nouveau produit « Pain à burger » (rayon Gâteaux, comme le pain de mie) ; « IV.TAB.CH.BLC/SPEC/F » et « PAT TRANCHES CROQMON » ignorés toujours (`libellesIgnores`).
+
+### Ticket du 04/12/2026
+- 135,82 € (51 articles) : 34 tickets, 29 prix mis à jour. Libellés rattachés : Quatre quarts, Riz Basmati (Lustucru), Hipro vanille, Lentilles corail, Fromage blanc 0 %, Lait demi-écrémé, Butternut, Carottes (sachet 1,5 kg → diviseur 1,5, prix au kg). Dépense Budget du 04/12 (Mixte : 90,00 € 💵 + 21,18 € 🎁 + 24,64 € 🎫) + notification aux 2 téléphones.
+- En attente : « IVORIA CHOCOLAT BLAN » (2,31 €) et « PDT FOUR PUREE POTAG » (3,99 €), comptés « Hors liste ».
