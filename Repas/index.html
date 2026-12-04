@@ -132,6 +132,7 @@ label{font-size:14px;font-weight:600}
         <div><label for="tl">Lipides maxi (g)</label><input id="tl" type="number" inputmode="numeric"></div>
       </div>
       <label class="chk"><input type="checkbox" id="din2"> Dîner partagé : quantités ×2 dans les courses</label>
+      <label class="chk"><input type="checkbox" id="sanspdj"> Courses sans les petits-déjeuners (déjà à la maison)</label>
     </div>
     <div class="carte">
       <h2>Règles post-opération</h2>
@@ -189,6 +190,7 @@ const M=[
 {id:'d4',s:'dej',n:'Risotto riz, butternut & poulet effiloché',t:'f',c:0,g:1,i:[['riz',95],['butt',100],['pou',80],['huile',8.5]],tip:"1 c. à soupe d'eau avant de réchauffer."},
 {id:'d9',s:'dej',n:'Coquillettes jambon & fromage blanc',t:'f',c:2,i:[['pates',120],['jam',60],['fb',80],['cour',100]],tip:'Pâtes cuites 3–4 min de plus que le paquet ; se mange aussi froid, en salade.'},
 {id:'d11',s:'dej',n:'Cake de colin froid, purées carotte & pomme de terre',t:'l',c:1,i:[['cab',100],['oeuf',1],['fb',60],['huile',3],['car',120],['ppdt',100]],tip:'La veille : mixer colin + œuf + fromage blanc, moule 25 min à 180 °C. Se garde 3 jours au frais.'},
+{id:'d14',s:'dej',n:'Jambon blanc en lamelles, purées carotte & pomme de terre (froid)',t:'l',c:1,i:[['jam',100],['car',120],['ppdt',100],['fb',60]],tip:'Choix du 04/12 pour samedi midi (à la place du cake de colin) : jambon coupé en lamelles très fines.'},
 {id:'d13',s:'dej',n:'Rillettes de saumon au skyr & purée froide',t:'l',c:1,i:[['sau',70],['skyr',80],['ppdt',180]],tip:'Saumon cuit écrasé avec le skyr ; aucun réchauffage.'},
 {id:'d12',s:'dej',n:'Semoule fine, jambon & courgette (froid)',t:'f',c:1,i:[['sem',150],['jam',70],['cour',120],['fb',60],['huile',5]],tip:'Semoule bien gonflée ; se rincer la bouche après.'},
 {id:'c1',s:'col',n:'Crème skyr-whey vanille',t:'l',c:1,i:[['skyr',150],['whey',15],['miel',5]],tip:'Presque que des protéines.'},
@@ -298,14 +300,14 @@ epi:[['Épinards hachés surgelés','Surgelés',1,'g']]};
 const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/gi,'oe').toLowerCase().trim();
 const fmtQ=(q,u)=>{if(u==='u')return Math.ceil(q)+' œufs';if(u==='boite')return Math.ceil(q/250)+' boîte'+(Math.ceil(q/250)>1?'s':'')+' (250 g égouttés)';
 const big=u==='ml'?['ml','L']:['g','kg'];if(q>=1000)return (Math.round(q/100)/10).toString().replace('.',',')+' '+big[1];return Math.max(50,Math.ceil(q/50)*50)+' '+big[0]};
-function besoins(){const tot={};for(const d of D){if(d.d<auj)continue;const p=S.plan[d.id]||{};for(const s of slotsOf(d)){const c=p[s];if(!c||!MB[c.id])continue;
+function besoins(){const tot={};for(const d of D){if(d.d<auj)continue;const p=S.plan[d.id]||{};for(const s of slotsOf(d)){if(s==='pdj'&&S.sansPdj)continue;const c=p[s];if(!c||!MB[c.id])continue;
 for(const[k,q]of MB[c.id].i)for(const[nom,ray,f,u]of(COURSES[k]||[])){const t=tot[nom]||(tot[nom]={nom,ray,u,q:0});t.q+=(ING[k][5]==='u'?q:q*f)*c.x*fois(s)}}}
 return Object.values(tot).map(t=>{const e=S.co[t.nom]||{};return{...t,auto:fmtQ(t.q,t.u),qte:e.q||fmtQ(t.q,t.u),off:!!e.off}})}
 function etat(nom){if(!catalogue)return'';const p=catalogue.prod[norm(nom)];if(!p)return'sera créé dans Course';
 if(p.aAcheter&&!p.achete&&p.listeId&&p.listeId!==LISTE_ID)return'déjà coché dans « '+(catalogue.listes[p.listeId]||'une autre liste')+' » : laissé tel quel';return'déjà dans Course'}
 function courses(){const items=besoins(),par={};for(const t of items)(par[t.ray]||(par[t.ray]=[])).push(t);
 const x=D.find(d=>d.d>=auj)||D[7];
-$('co-intro').textContent=`Du ${x.l.toLowerCase()} au ven. 11${S.din2?', dîners pour 2':''}. Décoche ce que vous avez déjà, corrige une quantité si besoin, puis envoie.`;
+$('co-intro').textContent=`Du ${x.l.toLowerCase()} au ven. 11${S.din2?', dîners pour 2':''}${S.sansPdj?', sans les petits-déjeuners':''}. Décoche ce que vous avez déjà, corrige une quantité si besoin, puis envoie.`;
 $('co-liste').innerHTML=Object.keys(par).sort((a,b)=>a.localeCompare(b)).map(r=>`<div class="rayon"><h2>${esc(r)}</h2>${par[r].sort((a,b)=>a.nom.localeCompare(b.nom)).map(t=>{const id='co-'+norm(t.nom).replace(/[^a-z0-9]/g,'');return `<div class="art${t.off?' off':''}" data-nom="${esc(t.nom)}"><input type="checkbox" id="${id}" ${t.off?'':'checked'} aria-label="Acheter ${esc(t.nom)}"><label class="nom" for="${id}">${esc(t.nom)}<small>${esc(etat(t.nom))}</small></label><input type="text" value="${esc(t.qte)}" aria-label="Quantité ${esc(t.nom)}" enterkeyhint="done"></div>`}).join('')}</div>`).join('')||'<p class="note">Rien à acheter : aucun plat choisi à partir d’aujourd’hui.</p>';
 const nb=items.filter(t=>!t.off).length;$('co-envoyer').textContent=`Envoyer à Course (${nb} article${nb>1?'s':''})`;$('co-envoyer').disabled=!nb}
 $('co-liste').addEventListener('change',e=>{const a=e.target.closest('.art');if(!a)return;const nom=a.dataset.nom,c=S.co[nom]||(S.co[nom]={});
@@ -319,14 +321,14 @@ const b=$('co-envoyer');b.disabled=true;$('co-msg').textContent='Envoi vers Cour
 try{const[ps,rs,ls]=await Promise.all([fsRef.collection('produits').get(),fsRef.collection('rayons').get(),fsRef.collection('listes').doc(LISTE_ID).get()]);
 const rayons={};rs.forEach(r=>rayons[norm(r.data().nom)]=r.id);const parNom={};ps.forEach(p=>{const n=norm(p.data().nom);if(!parNom[n])parNom[n]={id:p.id,...p.data()}});
 const batch=fsRef.batch(),vus=new Set();let ajout=0,cree=0;const ailleurs=[];
-if(!ls.exists)batch.set(fsRef.collection('listes').doc(LISTE_ID),{nom:'Lisa repas',couleur:'#ff3d7e',ordre:Date.now()});
+if(!ls.exists)batch.set(fsRef.collection('listes').doc(LISTE_ID),{nom:'course dents Lisa',couleur:'#ff3d7e',ordre:Date.now()});
 for(const t of besoins()){if(t.off)continue;const ex=parNom[norm(t.nom)];
 if(ex){vus.add(ex.id);if(ex.aAcheter&&!ex.achete&&ex.listeId&&ex.listeId!==LISTE_ID){ailleurs.push(t.nom);continue}
 batch.update(fsRef.collection('produits').doc(ex.id),{aAcheter:true,achete:false,listeId:LISTE_ID,quantite:t.qte});ajout++}
 else{const ray=rayons[norm(t.ray)]||Object.values(rayons)[0];batch.set(fsRef.collection('produits').doc(),{nom:t.nom,rayonId:ray,quantite:t.qte,aAcheter:true,achete:false,compteur:0,listeId:LISTE_ID});cree++}}
 let retire=0;ps.forEach(p=>{const v=p.data();if(v.listeId===LISTE_ID&&v.aAcheter&&!v.achete&&!vus.has(p.id)){batch.update(p.ref,{aAcheter:false});retire++}});
 await batch.commit();
-$('co-msg').textContent=`C'est dans Course, liste « Lisa repas » : ${ajout+cree} articles (${cree} créés)${retire?`, ${retire} retirés`:''}.`+(ailleurs.length?` Laissés dans leur liste : ${ailleurs.join(', ')}.`:'');
+$('co-msg').textContent=`C'est dans Course, liste « course dents Lisa » : ${ajout+cree} articles (${cree} créés)${retire?`, ${retire} retirés`:''}.`+(ailleurs.length?` Laissés dans leur liste : ${ailleurs.join(', ')}.`:'');
 chargerCatalogue()}
 catch(e){console.warn('[repas→course]',e);$('co-msg').textContent='Échec de l’envoi (réseau ou connexion).'}
 b.disabled=false}
@@ -338,17 +340,18 @@ document.querySelector('.vues').addEventListener('click',e=>{const b=e.target.cl
 function render(){for(const b of document.querySelectorAll('.vues button'))b.setAttribute('aria-selected',b.dataset.v===vue);
 for(const v of['semaine','courses','reglages'])$('v-'+v).hidden=v!==vue;
 if(vue==='semaine')semaine();if(vue==='courses')courses();
-$('tk').value=S.tg.k;$('tp').value=S.tg.p;$('tl').value=S.tg.l;$('din2').checked=!!S.din2;feuilleRender()}
+$('tk').value=S.tg.k;$('tp').value=S.tg.p;$('tl').value=S.tg.l;$('din2').checked=!!S.din2;$('sanspdj').checked=!!S.sansPdj;feuilleRender()}
 for(const[id,k]of[['tk','k'],['tp','p'],['tl','l']])$(id).addEventListener('change',e=>{const v=+e.target.value;if(v>0){S.tg[k]=v;save();render()}});
 $('din2').addEventListener('change',e=>{S.din2=e.target.checked;save();render()});
+$('sanspdj').addEventListener('change',e=>{S.sansPdj=e.target.checked;save();render()});
 $('brst').addEventListener('click',()=>{S=fresh();S.co={};$('rac-info').textContent='';save();vue='semaine';render()});
 
 /* ---------- Enregistrement : aperçu local + document portail/repas (regroupé 600 ms) ---------- */
 const jours=()=>D.map(d=>{const t=dayTot(d);return{d:d.d,l:d.l,k:Math.round(t[0]),p:Math.round(t[1]),li:Math.round(t[3])}});
 function save(){try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}
 if(!ref)return;clearTimeout(attente);sync('Enregistrement…');
-attente=setTimeout(()=>{attente=null;ref.set({maj:Date.now(),fin:D[7].d,din2:S.din2,tg:S.tg,plan:S.plan,co:S.co,jours:jours()}).then(()=>sync('Enregistré')).catch(e=>{console.warn('[repas]',e);sync('Échec de l’enregistrement')})},600)}
-function clean(o){const n=fresh();n.co={};if(o&&o.din2===false)n.din2=false;if(o&&o.tg)for(const k of['k','p','l'])if(+o.tg[k]>0)n.tg[k]=+o.tg[k];
+attente=setTimeout(()=>{attente=null;ref.set({maj:Date.now(),fin:D[7].d,din2:S.din2,sansPdj:!!S.sansPdj,tg:S.tg,plan:S.plan,co:S.co,jours:jours()}).then(()=>sync('Enregistré')).catch(e=>{console.warn('[repas]',e);sync('Échec de l’enregistrement')})},600)}
+function clean(o){const n=fresh();n.co={};if(o&&o.din2===false)n.din2=false;n.sansPdj=!!(o&&o.sansPdj);if(o&&o.tg)for(const k of['k','p','l'])if(+o.tg[k]>0)n.tg[k]=+o.tg[k];
 if(o&&o.plan)for(const d of D){const p=o.plan[d.id];if(!p)continue;n.plan[d.id]={};for(const s of['pdj','dej','col','din','post']){const c=p[s];if(c&&MB[c.id]&&MB[c.id].s===s)n.plan[d.id][s]={id:c.id,x:Math.min(2,Math.max(.25,+c.x||1))}}}
 if(o&&o.co&&typeof o.co==='object')for(const[k,v]of Object.entries(o.co).slice(0,80)){if(typeof k!=='string'||!v)continue;const e={};if(v.off)e.off=true;if(typeof v.q==='string'&&v.q)e.q=v.q.slice(0,40);if(e.off||e.q)n.co[k.slice(0,60)]=e}
 return n}
