@@ -121,6 +121,11 @@ header.topbar h1{ margin:0; font-size:26px; color:var(--accent); }
   background:var(--card); border:1px solid var(--border); border-radius:var(--r-pill); transition:transform .15s; }
 .chip:active{ transform:scale(.96); }
 .chip.actif{ color:#fff; background:var(--accent); border-color:var(--accent); }
+.chip{ display:inline-flex; align-items:center; gap:6px; }
+.chip-pt{ width:8px; height:8px; border-radius:50%; background:var(--c, var(--glace)); }
+.chip-n{ min-width:20px; padding:1px 6px; font-size:11.5px; font-weight:700; border-radius:var(--r-pill); background:var(--card-2); color:var(--text-dim); }
+.chip.actif .chip-n{ background:rgba(255,255,255,.22); color:#fff; }
+.chips{ position:sticky; top:env(safe-area-inset-top); z-index:5; background:var(--bg); }
 .liste{ display:flex; flex-direction:column; gap:10px; }
 .carte{ display:block; width:100%; text-align:left; padding:14px 16px; color:inherit; background:var(--card);
   border:1px solid var(--border); border-radius:var(--r-lg); transition:transform .15s; }

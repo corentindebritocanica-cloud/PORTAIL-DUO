@@ -22,6 +22,16 @@ App des glaces maison faites avec la machine à glace Creami XL de Corentin et L
 ## Étapes (05/12/2026)
 Le champ `notes` s'affiche en **étapes numérotées** (`etapesHtml()`) : une ligne = une étape, et une ligne courte qui finit par « : » devient un titre de section (« Préparation : », « À la machine : ») où la numérotation repart à 1. Les numéros tapés à la main (« 1. ») sont retirés. La 1re recette a été réécrite dans ce format : ordre des mélanges, congélation, programme, durée du cycle et Re-Spin.
 
+## 100 recettes (05/12/2026)
+Claude a écrit 10 recettes par programme (ids `<mode>-01` à `<mode>-10`, pot entier, 2 portions), avec l'API REST Firestore et la clé admin. Les bases font 510 à 675 g. Les étapes sont générées par catégorie d'ingrédients, avec des cas particuliers :
+- **Gelato** : crème anglaise cuite à 82 °C, puis refroidie.
+- **Sorbet** : sirop eau + sucre, puis purée de fruits.
+- **Milkshake** : glace déjà prise + lait dans un pot non congelé, sans congélation.
+- **Autres programmes** : liquide d'abord, puis poudres en pluie, puis textures épaisses, puis fruits mixés. Repos de 5 min s'il y a de la whey ou de la caséine.
+
+Partie « À la machine » : programme, Full, cycle ≈ 2 min, Re-Spin avec le liquide de la recette, +Mix-In s'il y en a. Les mix-ins sont à réserver, hors de la base. Les durées de cycle sont approximatives : la machine s'arrête seule.
+**Sous-onglets** de l'onglet Recettes : ★ Favoris, puis les 10 programmes, toujours affichés avec leur nombre de recettes et collés en haut au défilement. Par défaut : Favoris s'il y en a, sinon Ice Cream. Le dernier choisi est mémorisé (`creami-sous-onglet`). La recherche porte sur tous les programmes. La base `BASE` gagne 23 ingrédients (extrait de vanille, pâte de pistache, spéculoos, caramel, matcha, fruits…).
+
 ## Base d'ingrédients
 Table `BASE` de `app.js` : 33 ingrédients courants (laits, crèmes, skyr, whey, pudding instantané, sucres, fruits, cacao…). Ce sont des valeurs moyennes pour 100 g, à corriger avec « Mes ingrédients ». L'érythritol et la gomme xanthane comptent pour 0 (polyols non comptés, quantités négligeables).
 

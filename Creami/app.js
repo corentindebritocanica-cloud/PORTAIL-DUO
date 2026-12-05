@@ -75,7 +75,31 @@ const BASE = {
   'fraise': ['Fraises', 32, 0.7, 6, 0.3],
   'mangue': ['Mangue', 60, 0.8, 14, 0.4],
   'ananas': ['Ananas', 50, 0.5, 12, 0.1],
-  'jus-orange': ["Jus d'orange", 45, 0.7, 10, 0.2]
+  'jus-orange': ["Jus d'orange", 45, 0.7, 10, 0.2],
+  /* Ajouts du 05/12/2026 (pour les 100 recettes) */
+  'vanille-extrait': ["Extrait de vanille", 290, 0, 13, 0],
+  'pate-tartiner': ["Pâte à tartiner cacao-noisette", 540, 6, 57, 31],
+  'pistache': ["Pâte de pistache", 600, 20, 15, 50],
+  'speculoos': ["Biscuits spéculoos", 480, 5, 72, 19],
+  'caramel': ["Sauce caramel", 430, 2, 70, 15],
+  'choco-blanc': ["Chocolat blanc", 540, 6, 59, 31],
+  'cafe-soluble': ["Café soluble", 350, 12, 75, 0.5],
+  'matcha': ["Thé matcha (poudre)", 324, 30, 39, 5],
+  'flocons-avoine': ["Flocons d'avoine", 370, 13, 60, 7],
+  'framboise': ["Framboises", 52, 1.2, 12, 0.7],
+  'myrtille': ["Myrtilles", 57, 0.7, 14, 0.3],
+  'peche': ["Pêche", 39, 0.9, 10, 0.3],
+  'cerise': ["Cerises dénoyautées", 63, 1, 16, 0.2],
+  'kiwi': ["Kiwi", 61, 1.1, 15, 0.5],
+  'passion': ["Fruit de la passion (pulpe)", 97, 2.2, 23, 0.7],
+  'citron': ["Jus de citron", 22, 0.4, 7, 0.2],
+  'pasteque': ["Pastèque", 30, 0.6, 8, 0.2],
+  'yaourt-nature': ["Yaourt nature", 60, 4, 5, 3],
+  'lait-coco-boisson': ["Boisson coco", 20, 0.1, 2.7, 0.9],
+  'coco-rapee': ["Noix de coco râpée", 660, 6, 24, 62],
+  'glace-vanille': ["Glace vanille (déjà prise)", 200, 3.5, 24, 10],
+  'eau': ["Eau", 0, 0, 0, 0],
+  'sirop-agave': ["Sirop d'agave", 310, 0, 76, 0]
 };
 
 let auth, db;
@@ -375,15 +399,21 @@ function macrosRecette(r){
 function listeFiltree(){
   const q = norm(state.recherche);
   return Object.keys(state.recettes).map((id) => Object.assign({ id }, state.recettes[id]))
-    .filter((r) => state.filtre === 'toutes' || (state.filtre === 'favoris' ? r.favori : r.mode === state.filtre))
+    .filter((r) => q || (state.filtre === 'favoris' ? r.favori : r.mode === state.filtre))
     .filter((r) => !q || norm([r.titre, modeNom(r.mode), (r.ingredients || []).map((x) => x.nom).join(' '), (r.mixins || []).join(' ')].join(' ')).includes(q))
     .sort((a, b) => (b.favori ? 1 : 0) - (a.favori ? 1 : 0) || String(a.titre).localeCompare(String(b.titre), 'fr'));
 }
+/* SOUS-ONGLETS (05/12/2026) : un par programme (toujours les 10, avec leur nombre de recettes) + Favoris.
+   Onglet par défaut : Favoris s'il y en a, sinon Ice Cream ; mémorisé (creami-sous-onglet). La recherche cherche dans TOUS les programmes. */
 function renderChips(){
-  const utilises = new Set(Object.values(state.recettes).map((r) => r.mode));
-  const chips = [['toutes', 'Toutes'], ['favoris', '★ Favoris']].concat(ORDRE_MODES.filter((m) => utilises.has(m)).map((m) => [m, modeNom(m)]));
-  if (!chips.some((c) => c[0] === state.filtre)) state.filtre = 'toutes';
-  $('chips').innerHTML = chips.map(([k, l]) => '<button type="button" class="chip' + (state.filtre === k ? ' actif' : '') + '" data-f="' + esc(k) + '">' + esc(l) + '</button>').join('');
+  const toutes = Object.values(state.recettes), n = {};
+  toutes.forEach((r) => { n[r.mode] = (n[r.mode] || 0) + 1; });
+  const fav = toutes.filter((r) => r.favori).length;
+  const chips = [['favoris', '★ Favoris', fav]].concat(ORDRE_MODES.map((m) => [m, modeNom(m), n[m] || 0]));
+  if (!chips.some((c) => c[0] === state.filtre)) state.filtre = fav ? 'favoris' : 'icecream';
+  const rech = !!norm(state.recherche);
+  $('chips').innerHTML = chips.map(([k, l, c]) => '<button type="button" class="chip' + (!rech && state.filtre === k ? ' actif' : '') + '" data-f="' + esc(k) + '"'
+    + (MODES[k] ? ' style="--c:' + modeCouleur(k) + '"' : '') + '>' + (MODES[k] ? '<i class="chip-pt"></i>' : '') + esc(l) + '<span class="chip-n">' + c + '</span></button>').join('');
 }
 function render(){
   renderChips();
@@ -399,9 +429,15 @@ function render(){
   }).join('');
   const vide = $('vide');
   vide.hidden = l.length > 0 || !state.charge;
-  vide.innerHTML = Object.keys(state.recettes).length ? 'Aucune glace ne correspond.' : 'Pas encore de glace.<br>Compose une base dans <b>Macros</b> ou touche <b>+</b>.';
+  vide.innerHTML = norm(state.recherche) ? 'Aucune glace ne correspond.' : state.filtre === 'favoris' ? 'Pas encore de favori.<br>Touche ☆ dans une fiche.' : 'Aucune recette ' + esc(modeNom(state.filtre)) + ' pour l\'instant.<br>Touche <b>+</b> pour en créer une.';
 }
-$('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b){ state.filtre = b.dataset.f; render(); } });
+try { const f = localStorage.getItem('creami-sous-onglet'); if (f) state.filtre = f; } catch (e) {}
+$('chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.filtre = b.dataset.f; state.recherche = ''; $('recherche').value = '';
+  try { localStorage.setItem('creami-sous-onglet', state.filtre); } catch (err) {}
+  render();
+});
 $('recherche').addEventListener('input', (e) => { state.recherche = e.target.value; render(); });
 $('liste').addEventListener('click', (e) => { const b = e.target.closest('.carte'); if (b) ouvrirFiche(b.dataset.id); });
 
