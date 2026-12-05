@@ -30,4 +30,4 @@ Table `BASE` de `app.js` : 33 ingrédients courants (laits, crèmes, skyr, whey,
 - Feuilles de saisie (édition, ingrédient) **ancrées en haut** (classe `.saisie`) pour que le clavier iPhone ne les recouvre pas (PROBLEMES_RESOLUS, Budget 27/11/2026).
 - `prefers-reduced-motion` : le tracé, les apparitions et l'hélice ne sont pas animés.
 - Icônes générées (cornet sur grille bleue), à remplacer si besoin.
-- Portail : 7e vitre (classe `cyan`). Bouton « + » → `?saisie=recette`.
+- Portail : 7e vitre (classe `cyan`), libellé « NINJA » (demande de Corentin, 05/12/2026). Bouton « + » → `?saisie=recette`.
