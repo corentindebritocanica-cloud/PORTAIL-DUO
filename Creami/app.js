@@ -252,7 +252,7 @@ function totauxHtml(t, portions){
     + '<div class="macros3"><div class="m3 p"><b>' + arr1(t.p) + '</b><span>Protéines g</span></div>'
     + '<div class="m3 c"><b>' + arr1(t.c) + '</b><span>Glucides g</span></div>'
     + '<div class="m3 l"><b>' + arr1(t.l) + '</b><span>Lipides g</span></div></div>'
-    + '<div class="tot-portion">Par portion (' + n + ') : <b>' + arr(t.k / n) + ' kcal</b> · P ' + arr1(t.p / n) + ' g · G ' + arr1(t.c / n) + ' g · L ' + arr1(t.l / n) + ' g</div>';
+    + '<div class="tot-portion">Par portion (' + n + ' × ' + arr(t.g / n) + ' g) : <b>' + arr(t.k / n) + ' kcal</b> · P ' + arr1(t.p / n) + ' g · G ' + arr1(t.c / n) + ' g · L ' + arr1(t.l / n) + ' g</div>';
 }
 function creerComposeur(racine, onChange){
   const comp = { lignes: [] };
@@ -424,7 +424,7 @@ function render(){
     return '<button type="button" class="carte" data-id="' + esc(r.id) + '"><div class="carte-tete"><h3>' + esc(r.titre) + '</h3>'
       + (r.favori ? '<span class="etoile">★</span>' : '') + '</div><div class="metas">'
       + '<span class="meta prog-m" style="--c:' + modeCouleur(r.mode) + '">' + esc(modeNom(r.mode)) + '</span>'
-      + (m.t.k ? '<span class="meta">' + arr(m.kcal) + ' kcal / portion</span><span class="meta p">P ' + arr1(m.prot) + ' g</span>' : '')
+      + (m.t.k ? '<span class="meta">' + arr(m.kcal) + ' kcal / ' + arr(m.t.g / m.n) + ' g</span><span class="meta p">P ' + arr1(m.prot) + ' g</span>' : '')
       + '</div></button>';
   }).join('');
   const vide = $('vide');
@@ -450,7 +450,7 @@ function ouvrirFiche(id){
   $('fiche-fav').classList.toggle('actif', !!r.favori);
   const m = macrosRecette(r);
   $('fiche-metas').innerHTML = '<span class="meta prog-m" style="--c:' + modeCouleur(r.mode) + '">' + esc(modeNom(r.mode)) + '</span>'
-    + '<span class="meta">' + esc(ZONES[r.zone] || ZONES.plein) + '</span><span class="meta">' + m.n + ' portion' + (m.n > 1 ? 's' : '') + '</span>';
+    + '<span class="meta">' + esc(ZONES[r.zone] || ZONES.plein) + '</span><span class="meta">' + m.n + ' portion' + (m.n > 1 ? 's' : '') + (m.t.g ? ' de ' + arr(m.t.g / m.n) + ' g' : '') + '</span>';
   let h = '';
   if ((r.ingredients || []).length){
     h += '<div class="bloc"><h4>Base</h4><ul>' + r.ingredients.map((x) => '<li>' + esc(x.nom) + '<span>' + arr1(+x.g || 0) + ' g</span></li>').join('') + '</ul></div>';
