@@ -645,4 +645,4 @@ La page temporaire `/Repas/` (voir README racine, « Repas ») écrit dans les c
 ### Ticket du 05/12/2026
 - 11,70 € (6 articles), payé 100 % tickets resto → dépense Budget `TICKET` du 05/12 + notification. 35 tickets. Libellés rattachés : Courgettes (filet 1 kg, prix au kg), Hipro vanille (2×160 g).
 - Compotes « PP.COMP.GDE.POM/VAN. » = pack de 4 : `diviseursTicket` n=4, relevé du 04/12 corrigé (2,14 → 0,535 €/gourde).
-- En attente : « PAIN CHOCOLAT P.BEUR » (1,30 €), compté « Hors liste ».
+- « PAIN CHOCOLAT P.BEUR » ignoré toujours (`libellesIgnores`).
