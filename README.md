@@ -1072,6 +1072,13 @@ App de recettes partagées dans `/Recettes/` (voir `Recettes/README.md`). Collec
 ## Creami (05/12/2026)
 App des glaces maison dans `/Creami/` (voir `Creami/README.md`) : planche technique animée de la machine, recettes, calculateur de macros. Collections `creamiRecettes` et `creamiIngredients`, résumé `portail/creami`. Règles Firestore publiées le 05/12/2026 par l'API Firebase Rules (ruleset bcdaa248…). Portail : 7e vitre (`verre.css` passe à 7 rangs, `--dy` de devant et `padding-bottom` à 396 px, rangs 5 et 6 ajoutés aux variantes `data-style`, oubliées pour le rang 5 depuis le 11/11/2026). Le workflow auto-version et la regex `isSubApp` de `sw.js` sont étendus à `Creami`.
 
+## Grille « bento » (05/12/2026)
+Avec 7 vitres, la pile devenait difficile à lire. Corentin a choisi la maquette A parmi trois propositions (A grille, B liste groupée, C vitre + dock) : `data-agencement="bento"` sur `<html>` (`index.html`).
+- **Tuile à la une** (pleine largeur, détails complets) = la dernière app ouverte depuis le Portail (`localStorage` `portail-une`, Muscu par défaut). Les 6 autres tuiles sont compactes (icône, nom, « + », chiffre clé = `.verre-peek`), en 2 colonnes, dans l'ordre fixe `ordre` d'`app.js`.
+- `app.js` (bloc PILE) : `bento` désactive le glisser, pose `data-rang` (0 = à la une) et `style.order`, et mémorise l'app touchée.
+- `verre.css` : bloc « GRILLE BENTO » en fin de fichier. Il neutralise la pile (transform, opacité, clip-path, filtres en `!important`), masque l'astuce de la pile et garde une zone tactile de 44 px sur les « + » de 34 px.
+- **Retour à la pile** : retirer l'attribut `data-agencement` dans `index.html`, le reste du code de la pile n'a pas changé.
+
 ## Repas — TEMPORAIRE (02/12/2026)
 Page `/Repas/index.html` (un seul fichier, pas de sw.js ni manifest) : choix des repas de Lisa après l'opération des dents de sagesse, du 04 au 11/12/2026, avec jauge calories / protéines / lipides.
 - **Données** : un seul document `portail/repas` = `{ maj, fin, tg, plan, jours:[{ d, l, k, p, li }] }`. Pas de nouvelle collection : `portail/*` est déjà réservé au compte du duo dans `firestore.rules` (rien à publier).

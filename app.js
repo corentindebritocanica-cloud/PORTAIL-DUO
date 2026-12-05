@@ -752,8 +752,19 @@
       else { const d = localStorage.getItem('portail-verre-devant'); if (ordre.includes(d)) pile = [d, ...ordre.filter((k) => k !== d)]; }
     } catch (e) {}
 
+    /* GRILLE « BENTO » (05/12/2026, choix de Corentin parmi 3 maquettes) : html[data-agencement="bento"].
+       La 1re tuile (data-rang 0, pleine largeur, détails visibles) = la dernière app ouverte depuis le Portail
+       (portail-une) ; les 6 autres restent dans l'ordre fixe `ordre` (pas de tuiles qui bougent à chaque ouverture).
+       Pas de glisser. Styles : fin de verre.css. Pour revenir à la pile : retirer l'attribut dans index.html. */
+    const bento = root.getAttribute('data-agencement') === 'bento';
+    if (bento) {
+      let une = null; try { une = localStorage.getItem('portail-une'); } catch (e) {}
+      if (!ordre.includes(une)) une = ordre[0];
+      pile = [une, ...ordre.filter((k) => k !== une)];
+    }
     function empiler(){
-      pile.forEach((k, i) => carte(k).setAttribute('data-rang', String(i)));
+      pile.forEach((k, i) => { carte(k).setAttribute('data-rang', String(i)); if (bento) carte(k).style.order = String(i); });
+      if (bento) { root.style.setProperty('--v-app', teintes[pile[0]]); return; }
       root.style.setProperty('--v-app', teintes[pile[0]]);
       try { localStorage.setItem('portail-verre-pile', JSON.stringify(pile)); } catch (e) {}
     }
@@ -772,6 +783,7 @@
     ordre.forEach((k) => {
       carte(k).addEventListener('click', (e) => {
         if (e.defaultPrevented) return;
+        if (bento) { try { localStorage.setItem('portail-une', k); } catch (err) {} }
         const plus = e.target.closest('.dash-plus');
         if (plus) e.preventDefault();
         if (root.classList.contains('verre')) {
@@ -794,7 +806,7 @@
     const dash = document.querySelector('.dash');
     let depart = null, dernier = null, aGlisse = false;
     dash.addEventListener('pointerdown', (e) => {
-      if (depart || !root.classList.contains('verre') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (bento || depart || !root.classList.contains('verre') || (e.pointerType === 'mouse' && e.button !== 0)) return;
       depart = { id: e.pointerId, y: e.clientY, t: performance.now() }; dernier = depart; aGlisse = false;
     });
     dash.addEventListener('pointermove', (e) => {

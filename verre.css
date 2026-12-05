@@ -1303,3 +1303,42 @@ html.verre[data-app="budget"] .status-dot.offline::after{ display:inline-block; 
   .duo-attente-ligne span{ animation:none; }
   #duo-echec{ transition:opacity .2s ease; transform:translate(-50%, 0); }
 }
+
+/* ==========================================================================
+   PORTAIL — GRILLE « BENTO » (05/12/2026, choix de Corentin, maquette A)
+   html[data-agencement="bento"] : 2 colonnes. data-rang="0" = tuile à la une (pleine largeur, détails),
+   les autres = tuiles compactes (icône, nom, « + », chiffre clé = .verre-peek). Neutralise la pile
+   (transform, opacité, clip-path, filtres) : bloc placé en FIN de fichier pour gagner sur les variantes
+   [data-style]. Ordre des tuiles : style.order posé par app.js.
+   ========================================================================== */
+html.verre[data-app="portail"][data-agencement="bento"] .dash{
+  grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; padding-bottom:0; touch-action:auto;
+}
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card{
+  grid-area:auto; transform:none !important; opacity:1 !important; filter:none !important;
+  clip-path:none !important; border-radius:24px; z-index:auto; min-width:0;
+  transition:transform .16s var(--ease-out);
+}
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:active{ transform:scale(.97) !important; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card[data-rang="0"]{ grid-column:1 / -1; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card[data-rang="0"] .dash-body{ opacity:1; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card[data-rang="0"] .verre-peek{ display:none !important; }
+/* Tuiles compactes */
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .dash-body,
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .dash-maj{ display:none; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .dash-top{
+  flex-wrap:wrap; gap:10px 8px; min-height:0; padding:12px 10px 14px 12px;
+}
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .choice-icon{ width:26px; height:26px; flex:0 0 26px; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .choice-icon svg{ width:13px; height:13px; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .choice-label{ font-size:14.5px; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .dash-plus{ margin-left:0; width:34px; height:34px; min-width:34px; font-size:20px; flex:0 0 34px; position:relative; }
+/* Zone tactile gardée à 44 px (charte §6.4) malgré le bouton visible de 34 px */
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .dash-plus::after{ content:""; position:absolute; inset:-5px; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .choice-label{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .verre-peek{
+  order:9; flex:1 0 100%; max-width:none; opacity:1; font-size:20px; color:var(--v-text);
+  overflow:hidden; text-overflow:ellipsis; min-height:24px;
+}
+html.verre[data-app="portail"][data-agencement="bento"] .dash-card:not([data-rang="0"]) .verre-peek:empty::before{ content:'—'; color:var(--v-dim); }
+html.verre[data-app="portail"][data-agencement="bento"] .verre-astuce{ display:none !important; }
