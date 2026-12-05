@@ -10864,5 +10864,41 @@
    }
   ],
   "remises": []
+ },
+ "05-12-2026": {
+  "date": 1796458320000,
+  "articles": [
+   {
+    "libelle": "COURGETTE FILET 1KG",
+    "prix": 1.99,
+    "quantite": 2,
+    "total": 3.98
+   },
+   {
+    "libelle": "PAIN CHOCOLAT P.BEUR",
+    "prix": 1.3,
+    "quantite": 1,
+    "total": 1.3
+   },
+   {
+    "libelle": "HIPRO VANILLE 2X160G",
+    "prix": 2.14,
+    "quantite": 1,
+    "total": 2.14
+   },
+   {
+    "libelle": "HIPRO VANILLE 2X160G",
+    "prix": 2.14,
+    "quantite": 1,
+    "total": 2.14
+   },
+   {
+    "libelle": "HIPRO VANILLE 2X160G",
+    "prix": 2.14,
+    "quantite": 1,
+    "total": 2.14
+   }
+  ],
+  "remises": []
  }
 }
