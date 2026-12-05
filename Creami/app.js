@@ -142,12 +142,18 @@ const plan = $('plan');
 const machine = { mode: null, zone: 'plein', enCours: false };
 (function dessinerPoints(){
   /* 5 voyants de programme de chaque côté de l'écran */
-  let h = '';
+  let h = '', lib = '', mol = '';
   ORDRE_MODES.forEach((m, i) => {
-    const gauche = i < 5, y = 104 + (i % 5) * 13;
-    h += '<circle class="point" data-mode="' + m + '" cx="' + (gauche ? 156 : 204) + '" cy="' + y + '" r="2.6"/>';
+    const gauche = i < 5, y = 110 + (i % 5) * 13;
+    const long = 8 + (MODES[m][0].length % 4) * 3;   /* « libellés » sérigraphiés : longueur variable */
+    h += '<circle class="point" data-mode="' + m + '" cx="' + (gauche ? 157 : 203) + '" cy="' + y + '" r="2.4"/>';
+    lib += gauche ? '<line x1="' + (151 - long) + '" y1="' + y + '" x2="151" y2="' + y + '"/>' : '<line x1="209" y1="' + y + '" x2="' + (209 + long) + '" y2="' + y + '"/>';
   });
-  $('points').innerHTML = h;
+  for (let k = 0; k < 40; k++){   /* moletage de la molette */
+    const a = k * Math.PI / 20, c = Math.cos(a), s = Math.sin(a);
+    mol += '<line x1="' + (180 + 11.5 * c).toFixed(2) + '" y1="' + (190 + 11.5 * s).toFixed(2) + '" x2="' + (180 + 14.5 * c).toFixed(2) + '" y2="' + (190 + 14.5 * s).toFixed(2) + '"/>';
+  }
+  $('points').innerHTML = h; $('libelles').innerHTML = lib; $('moletage').innerHTML = mol;
 })();
 function renderProgrammes(){
   let h = '';
@@ -516,6 +522,37 @@ function publierPortail(){
   ouvrirEdition(null);
 })();
 
+/* ---------- 1re recette du duo (05/12/2026) : ajoutée UNE fois, au 1er instantané serveur d'une collection vide ----------
+   (écrite par l'app faute d'accès admin depuis Claude). Valeurs des étiquettes ; skyr « < 0,5 g » de lipides compté 0,5. */
+const GRAINE_ING = {
+  'skyr-paturages': { nom: 'Skyr Pâturages', k: 53, p: 8.9, c: 4.1, l: 0.5 },
+  'soja-vanille-regain': { nom: 'Boisson soja vanille Regain', k: 55, p: 3.4, c: 5.5, l: 1.9 },
+  'whey-pure-isolate': { nom: 'Whey Pure Isolate', k: 362, p: 84.2, c: 3.5, l: 0.83 },
+  'zero-drops-cookie': { nom: 'Zero Drops Cookie BioTechUSA', k: 0, p: 0, c: 0, l: 0 }
+};
+function semerPremiereRecette(){
+  /* Drapeau posé seulement après l'écriture réussie : si les règles ne sont pas encore publiées, on réessaiera. */
+  if (semerPremiereRecette.fait) return; semerPremiereRecette.fait = true;
+  try { if (localStorage.getItem('creami-graine')) return; } catch (e) { return; }
+  const ing = (id, g) => Object.assign({ ref: 'c:' + id, g }, GRAINE_ING[id]);
+  const maintenant = Date.now();
+  const recette = {
+    titre: 'Glace protéinée pâte à cookie', mode: 'creamifit', zone: 'plein', portions: 2,
+    ingredients: [ing('skyr-paturages', 250), ing('soja-vanille-regain', 350), ing('whey-pure-isolate', 45)],
+    mixins: [],
+    notes: 'Notre 1re glace !\nMixer le skyr, la boisson soja vanille, la whey et quelques Zero Drops Cookie (0 kcal). Pot XL entier (~645 g), 24 h au congélateur, pot à plat.\nPortions : 1/2 pot ≈ 244 kcal · 36 g de protéines ; 1/3 de pot ≈ 163 kcal · 24 g.',
+    favori: true, creePar: profil(), creeLe: maintenant, maj: maintenant
+  };
+  ecrire(() => {
+    const lot = db.batch();
+    Object.keys(GRAINE_ING).forEach((id) => {
+      if (!state.ingredients[id]) lot.set(db.collection(COL_ING).doc(id), Object.assign({ creePar: profil(), maj: maintenant }, GRAINE_ING[id]));
+    });
+    lot.set(db.collection(COL).doc('premiere-cookie'), recette);
+    return lot.commit().then(() => { try { localStorage.setItem('creami-graine', '1'); } catch (e) {} });
+  }, 'Première recette');
+}
+
 /* ---------- Connexion Firestore ---------- */
 function statut(cache, hors){ $('statut').className = 'statut ' + (hors ? 'hors' : cache ? 'cache' : 'serveur'); }
 window.addEventListener('offline', () => statut(false, true));
@@ -533,7 +570,7 @@ function demarrer(){
         statut(snap.metadata.fromCache, !navigator.onLine);
         const obj = {}; snap.forEach((d) => obj[d.id] = d.data());
         state.recettes = obj; state.charge = true; memoriserApercu(); render();
-        if (!snap.metadata.fromCache) publierPortail();
+        if (!snap.metadata.fromCache){ if (snap.empty) semerPremiereRecette(); publierPortail(); }
       }, (err) => console.warn('onSnapshot', COL, err)));
       arrets.push(db.collection(COL_ING).onSnapshot((snap) => {
         const obj = {}; snap.forEach((d) => obj[d.id] = d.data());

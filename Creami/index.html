@@ -40,86 +40,127 @@
             <pattern id="grille-fine" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="rgba(120,200,255,.07)" stroke-width=".5"/></pattern>
             <pattern id="grille" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#grille-fine)"/><path d="M50 0H0V50" fill="none" stroke="rgba(120,200,255,.14)" stroke-width=".7"/></pattern>
             <pattern id="givre" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.2" opacity=".55"/></pattern>
-            <clipPath id="clip-pot"><path d="M127 254 H233 L228 388 H132 Z"/></clipPath>
+            <linearGradient id="g-corps" x1="0" x2="1"><stop offset="0" stop-color="#151e29"/><stop offset=".2" stop-color="#3a4c61"/><stop offset=".36" stop-color="#566f8a"/><stop offset=".6" stop-color="#33455a"/><stop offset="1" stop-color="#121a24"/></linearGradient>
+            <linearGradient id="g-corps2" x1="0" x2="1"><stop offset="0" stop-color="#1a2430"/><stop offset=".3" stop-color="#4a6078"/><stop offset=".65" stop-color="#2e3f52"/><stop offset="1" stop-color="#141c26"/></linearGradient>
+            <radialGradient id="g-dessus" cx=".4" cy=".4" r=".8"><stop offset="0" stop-color="#6a84a0"/><stop offset="1" stop-color="#263445"/></radialGradient>
+            <linearGradient id="g-chrome" x1="0" x2="1"><stop offset="0" stop-color="#55616e"/><stop offset=".22" stop-color="#e8eef4"/><stop offset=".45" stop-color="#8f9cab"/><stop offset=".7" stop-color="#f4f8fb"/><stop offset="1" stop-color="#4d5865"/></linearGradient>
+            <radialGradient id="g-metal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#9aa6b3"/><stop offset="1" stop-color="#444f5c"/></radialGradient>
+            <linearGradient id="g-verre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060a"/><stop offset="1" stop-color="#111b26"/></linearGradient>
+            <linearGradient id="g-pot" x1="0" x2="1"><stop offset="0" stop-color="rgba(170,210,240,.26)"/><stop offset=".25" stop-color="rgba(170,210,240,.08)"/><stop offset=".75" stop-color="rgba(170,210,240,.06)"/><stop offset="1" stop-color="rgba(170,210,240,.24)"/></linearGradient>
+            <linearGradient id="g-anse" x1="0" x2="1"><stop offset="0" stop-color="#18212b"/><stop offset=".45" stop-color="#3d4f63"/><stop offset="1" stop-color="#151d26"/></linearGradient>
+            <filter id="flou" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+            <clipPath id="clip-pot"><path d="M127 254 H233 L228 386 H132 Z"/></clipPath>
             <marker id="fleche" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--plan)"/></marker>
           </defs>
           <rect width="360" height="470" fill="url(#grille)"/>
 
-          <!-- Contenu du pot (derrière les traits) -->
+          <!-- Rendu (volumes) : apparaît après le tracé -->
+          <g class="rempli">
+            <ellipse cx="180" cy="424" rx="92" ry="6" fill="#000" opacity=".45" filter="url(#flou)"/>
+            <!-- Socle -->
+            <path d="M100 398 H260 L256 413 Q255 420 247 420 H113 Q105 420 104 413 Z" fill="url(#g-corps)"/>
+            <rect x="104" y="388" width="152" height="11" rx="3" fill="url(#g-chrome)"/>
+            <circle cx="236" cy="409" r="3.2" fill="#0d131a" stroke="#6b7b8c" stroke-width=".6"/>
+            <!-- Poignée -->
+            <path d="M234 268 C264 268 272 274 272 292 V344 C272 362 264 366 231 366 L232 354 C256 354 260 350 260 340 V296 C260 284 256 280 235 280 Z" fill="url(#g-anse)"/>
+            <!-- Pot translucide -->
+            <path d="M124 252 H236 L230 390 H130 Z" fill="url(#g-pot)"/>
+          </g>
+
+          <!-- Contenu du pot -->
           <g clip-path="url(#clip-pot)" id="contenu">
+            <rect id="glace-fond" x="120" y="282" width="120" height="110"/>
             <rect id="glace-givre" x="120" y="282" width="120" height="110" fill="url(#givre)"/>
             <path id="glace-creme" d="M120 300 Q140 288 160 298 T200 296 T240 294 V392 H120 Z"/>
           </g>
 
-          <g class="traits">
-            <!-- Tête moteur -->
-            <rect class="t" x="110" y="40" width="140" height="170" rx="22" pathLength="1"/>
-            <path class="t fin" d="M118 54 H242" pathLength="1"/>
-            <!-- Rangée de commandes : marche · haut · plein · bas -->
-            <rect class="t fin" x="126" y="62" width="108" height="22" rx="11" pathLength="1"/>
-            <path class="t fin" d="M150 62 V84 M178 62 V84 M206 62 V84" pathLength="1"/>
-            <circle class="t fin" cx="138" cy="73" r="4.5" pathLength="1"/>
-            <rect id="zone-haut" class="zone" x="151" y="63" width="26" height="20" rx="2"/>
-            <rect id="zone-plein" class="zone" x="179" y="63" width="26" height="20" rx="2"/>
-            <rect id="zone-bas" class="zone" x="207" y="63" width="26" height="20" rx="8"/>
-            <path class="t fin" d="M159 70 h10 M159 74 h10 M187 70 h10 M187 74 h10 M187 78 h10 M215 78 h10" pathLength="1"/>
-            <!-- Écran -->
-            <rect class="t" x="166" y="96" width="28" height="68" rx="14" pathLength="1"/>
-            <rect id="ecran" x="169" y="99" width="22" height="62" rx="11"/>
-            <g id="points"></g>
-            <!-- Molette -->
-            <circle class="t" cx="180" cy="186" r="14" pathLength="1"/>
-            <g id="molette"><circle class="t fin" cx="180" cy="186" r="8" pathLength="1"/><line class="t fin" x1="180" y1="186" x2="180" y2="174" pathLength="1"/></g>
-            <circle class="t fin" cx="136" cy="186" r="9" pathLength="1"/>
-            <circle class="t fin" cx="224" cy="186" r="9" pathLength="1"/>
-            <!-- Col + couvercle -->
-            <rect class="t" x="136" y="210" width="88" height="16" rx="3" pathLength="1"/>
-            <rect class="t" x="118" y="226" width="124" height="26" rx="6" pathLength="1"/>
-            <path class="t fin" d="M242 232 h14 v14 h-14" pathLength="1"/>
-            <!-- Pot -->
-            <path class="t" d="M124 252 H236 L230 390 H130 Z" pathLength="1"/>
-            <path class="t fin" d="M236 270 C262 270 268 274 268 290 V346 C268 360 262 364 233 364" pathLength="1"/>
-            <path class="t fin" d="M235 280 C254 280 258 284 258 294 V342 C258 352 254 354 234 354" pathLength="1"/>
-            <path class="t trait-max" d="M128 282 H232" pathLength="1"/>
-            <!-- Socle -->
-            <rect class="t" x="104" y="390" width="152" height="24" rx="8" pathLength="1"/>
-            <path class="t fin" d="M112 414 H248" pathLength="1"/>
-          </g>
-
           <!-- Axe + lame (descend dans le pot pendant la simulation) -->
           <g id="lame">
-            <line class="t fin" x1="180" y1="226" x2="180" y2="262"/>
-            <g id="helice"><path class="t" d="M150 262 Q165 254 180 262 Q195 270 210 262"/><path class="t fin" d="M152 266 Q166 260 180 266 Q194 272 208 266"/></g>
+            <rect x="177.5" y="100" width="5" height="162" rx="1.5" fill="url(#g-chrome)"/>
+            <g id="helice"><path d="M148 262 Q164 252 180 261 Q196 270 212 261 L212 265 Q196 275 180 266 Q164 257 148 266 Z" fill="url(#g-metal)" stroke="#c7d2dc" stroke-width=".5"/></g>
           </g>
+
+          <g class="rempli">
+            <!-- reflets du pot -->
+            <path d="M134 258 L138 380" stroke="#fff" stroke-width="2.2" opacity=".18" stroke-linecap="round"/>
+            <path d="M223 258 L220 380" stroke="#fff" stroke-width="1.2" opacity=".14" stroke-linecap="round"/>
+            <!-- Col + couvercle -->
+            <rect x="140" y="208" width="80" height="16" rx="2" fill="url(#g-chrome)"/>
+            <rect x="116" y="224" width="128" height="28" rx="7" fill="url(#g-corps2)"/>
+            <path d="M122 227 H238" stroke="#9fb3c8" stroke-width=".8" opacity=".5"/>
+            <rect x="243" y="230" width="17" height="16" rx="3" fill="#121922" stroke="#5a6b7d" stroke-width=".6"/>
+            <path d="M249 236 v4 h5 v-4 z M250 236 a1.5 1.5 0 0 1 3 0" fill="none" stroke="#c7d2dc" stroke-width=".7"/>
+            <!-- Tête moteur -->
+            <path d="M112 46 V194 Q112 208 126 208 H234 Q248 208 248 194 V46 Z" fill="url(#g-corps)"/>
+            <ellipse cx="180" cy="46" rx="68" ry="8" fill="url(#g-dessus)"/>
+            <ellipse cx="180" cy="46" rx="68" ry="8" fill="none" stroke="url(#g-chrome)" stroke-width="2.4"/>
+            <path d="M118 60 V190" stroke="#fff" stroke-width="3" opacity=".06" stroke-linecap="round"/>
+            <!-- Commandes -->
+            <rect x="128" y="64" width="104" height="24" rx="12" fill="#121922" stroke="#46566a" stroke-width=".6"/>
+            <path d="M152 66 V86 M180 66 V86 M206 66 V86" stroke="#46566a" stroke-width=".6"/>
+            <path d="M140 72 v4 M136.5 73.5 a5 5 0 1 0 7 0" fill="none" stroke="#c7d2dc" stroke-width=".9" stroke-linecap="round"/>
+            <path d="M161 71 h10 M161 75 h10 M188 71 h10 M188 75 h10 M188 79 h10 M214 79 h10" stroke="#c7d2dc" stroke-width=".8" stroke-linecap="round"/>
+            <!-- Écran -->
+            <rect x="164" y="100" width="32" height="72" rx="16" fill="url(#g-verre)" stroke="#5a6b7d" stroke-width=".8"/>
+            <rect id="ecran" x="168" y="104" width="24" height="64" rx="12"/>
+            <path d="M170 110 Q170 104 176 104" fill="none" stroke="#fff" stroke-width="1" opacity=".25"/>
+            <g id="libelles"></g>
+            <g id="points"></g>
+            <!-- Molette + boutons -->
+            <circle cx="180" cy="190" r="16" fill="#0d131a"/>
+            <g id="molette"><circle cx="180" cy="190" r="14.5" fill="url(#g-metal)"/><g id="moletage"></g><circle cx="180" cy="190" r="7" fill="none" stroke="#5d6a78" stroke-width=".6"/><circle cx="180" cy="190" r="3.5" fill="none" stroke="#5d6a78" stroke-width=".5"/><line x1="180" y1="178" x2="180" y2="182" stroke="#1b2430" stroke-width="1.4" stroke-linecap="round"/></g>
+            <circle cx="140" cy="190" r="10" fill="#121922" stroke="#5a6b7d" stroke-width=".7"/>
+            <path d="M135 189 h10 M137 192 q3 3 6 0" fill="none" stroke="#c7d2dc" stroke-width=".8" stroke-linecap="round"/>
+            <circle cx="220" cy="190" r="10" fill="#121922" stroke="#5a6b7d" stroke-width=".7"/>
+            <path d="M224 187 a4.5 4.5 0 1 0 0.5 4 M224 184 v3 h-3" fill="none" stroke="#c7d2dc" stroke-width=".8" stroke-linecap="round"/>
+          </g>
+
+          <!-- Contours « dessinateur » tracés par-dessus le rendu -->
+          <g class="traits">
+            <path class="t" d="M112 46 V194 Q112 208 126 208 H234 Q248 208 248 194 V46" pathLength="1"/>
+            <ellipse class="t" cx="180" cy="46" rx="68" ry="8" pathLength="1"/>
+            <rect class="t fin" x="128" y="64" width="104" height="24" rx="12" pathLength="1"/>
+            <rect class="t fin" x="164" y="100" width="32" height="72" rx="16" pathLength="1"/>
+            <circle class="t fin" cx="180" cy="190" r="16" pathLength="1"/>
+            <rect class="t fin" x="140" y="208" width="80" height="16" rx="2" pathLength="1"/>
+            <rect class="t" x="116" y="224" width="128" height="28" rx="7" pathLength="1"/>
+            <path class="t" d="M124 252 H236 L230 390 H130 Z" pathLength="1"/>
+            <path class="t fin" d="M234 268 C264 268 272 274 272 292 V344 C272 362 264 366 231 366 L232 354 C256 354 260 350 260 340 V296 C260 284 256 280 235 280 Z" pathLength="1"/>
+            <path class="t trait-max" d="M128 282 H232" pathLength="1"/>
+            <path class="t" d="M104 388 H256 V398 H260 L256 413 Q255 420 247 420 H113 Q105 420 104 413 L100 398 H104 Z" pathLength="1"/>
+          </g>
+          <rect id="zone-haut" class="zone" x="153" y="65" width="26" height="22" rx="2"/>
+          <rect id="zone-plein" class="zone" x="181" y="65" width="24" height="22" rx="2"/>
+          <rect id="zone-bas" class="zone" x="207" y="65" width="24" height="22" rx="10"/>
 
           <!-- Cotes -->
           <g class="cotes">
-            <line x1="76" y1="40" x2="76" y2="210" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
-            <line x1="76" y1="226" x2="76" y2="390" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
-            <line x1="76" y1="390" x2="76" y2="414" />
-            <path d="M70 40 H104 M70 210 H104 M70 226 H112 M70 390 H98 M70 414 H98"/>
-            <text x="64" y="128" class="lettre">A</text>
-            <text x="64" y="312" class="lettre">B</text>
-            <text x="64" y="406" class="lettre">C</text>
+            <line x1="76" y1="38" x2="76" y2="208" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
+            <line x1="76" y1="224" x2="76" y2="388" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
+            <line x1="76" y1="388" x2="76" y2="420"/>
+            <path d="M70 38 H112 M70 208 H108 M70 224 H112 M70 388 H100 M70 420 H100"/>
+            <text x="64" y="127" class="lettre">A</text>
+            <text x="64" y="310" class="lettre">B</text>
+            <text x="64" y="408" class="lettre">C</text>
           </g>
 
           <!-- Renvois -->
           <g class="renvois">
-            <path d="M234 73 L276 58 H346"/><text x="278" y="54">COMMANDES</text>
-            <path d="M194 130 L276 112 H346"/><text x="278" y="108">ÉCRAN</text>
-            <path d="M194 186 L276 168 H346"/><text x="278" y="164">MOLETTE</text>
-            <path d="M242 239 L276 222 H346"/><text x="278" y="218">COUVERCLE</text>
+            <path d="M232 76 L276 58 H346"/><text x="278" y="54">COMMANDES</text>
+            <path d="M196 136 L276 112 H346"/><text x="278" y="108">ÉCRAN</text>
+            <path d="M196 190 L276 168 H346"/><text x="278" y="164">MOLETTE</text>
+            <path d="M260 238 L276 222 H346"/><text x="278" y="218">COUVERCLE</text>
             <path d="M232 282 L276 268 H346"/><text x="278" y="264">TRAIT MAX</text>
-            <path d="M268 318 L278 318 H346"/><text x="278" y="314">POIGNÉE</text>
-            <path d="M210 330 L276 356 H346" id="renvoi-lame"/><text x="278" y="352">LAME</text>
+            <path d="M272 318 L278 318 H346"/><text x="278" y="314">POIGNÉE</text>
+            <path d="M212 330 L276 356 H346"/><text x="278" y="352">LAME</text>
           </g>
 
           <!-- Cartouche -->
           <g class="cartouche">
-            <rect x="14" y="430" width="332" height="30" rx="4"/>
-            <line x1="214" y1="430" x2="214" y2="460"/>
-            <text x="24" y="449" class="cart-titre">MACHINE À GLACE · PLANCHE 01</text>
-            <text x="224" y="449" id="cart-mode">PROG. —</text>
+            <rect x="14" y="432" width="332" height="30" rx="4"/>
+            <line x1="214" y1="432" x2="214" y2="462"/>
+            <text x="24" y="451" class="cart-titre">MACHINE À GLACE · PLANCHE 01</text>
+            <text x="224" y="451" id="cart-mode">PROG. —</text>
           </g>
         </svg>
       </div>
