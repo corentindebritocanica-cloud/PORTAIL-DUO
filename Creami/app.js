@@ -421,9 +421,23 @@ function ouvrirFiche(id){
     h += '<div class="bloc"><h4>Macros</h4><div class="totaux mini">' + totauxHtml(m.t, m.n) + '</div></div>';
   }
   if ((r.mixins || []).length) h += '<div class="bloc"><h4>Mix-ins</h4><ul>' + r.mixins.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
-  if (r.notes) h += '<div class="bloc"><h4>Préparation</h4><p>' + esc(r.notes) + '</p></div>';
+  if (r.notes) h += etapesHtml(r.notes);
   $('fiche-corps').innerHTML = h;
   $('fiche').hidden = false;
+}
+/* Notes → étapes (05/12/2026) : une ligne finissant par « : » = titre de section (« Préparation : », « À la machine : ») ;
+   les autres lignes = étapes numérotées (numérotation reprise à 1 dans chaque section). Sans titre : « Préparation ». */
+function etapesHtml(notes){
+  let h = '', ouvert = false;
+  const fermer = () => { if (ouvert){ h += '</ol></div>'; ouvert = false; } };
+  const ouvrir = (titre) => { fermer(); h += '<div class="bloc"><h4>' + esc(titre) + '</h4><ol class="etapes">'; ouvert = true; };
+  lignes(notes).forEach((l) => {
+    if (/:\s*$/.test(l) && l.length <= 40){ ouvrir(l.replace(/\s*:\s*$/, '')); return; }
+    if (!ouvert) ouvrir('Préparation');
+    h += '<li>' + esc(l.replace(/^\d+[.)]\s*/, '')) + '</li>';
+  });
+  fermer();
+  return h;
 }
 const fermerFiche = () => { $('fiche').hidden = true; state.ouverte = null; };
 $('fiche-fermer').addEventListener('click', fermerFiche);

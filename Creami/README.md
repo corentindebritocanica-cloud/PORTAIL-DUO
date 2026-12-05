@@ -19,6 +19,9 @@ App des glaces maison faites avec la machine à glace Creami XL de Corentin et L
 ## 1re recette (05/12/2026)
 « Glace protéinée pâte à cookie » (`creamiRecettes/premiere-cookie`, favorite, CreamiFit, 2 portions) : skyr Pâturages 250 g, boisson soja vanille Regain 350 g, whey Pure Isolate 45 g, Zero Drops Cookie. Total ≈ 488 kcal, 72 g de protéines. Les 4 produits sont aussi dans `creamiIngredients` (ids fixes, valeurs des étiquettes ; skyr « < 0,5 g » de lipides compté 0,5). **Écrite par Claude le 05/12/2026** avec la clé admin (API REST Firestore). Filet de secours resté dans l'app (`semerPremiereRecette()`), qui l'écrit **une seule fois** : au 1er instantané serveur d'une collection vide, puis drapeau `creami-graine` posé après l'écriture réussie (si les règles ne sont pas publiées, l'app réessaie à l'ouverture suivante).
 
+## Étapes (05/12/2026)
+Le champ `notes` s'affiche en **étapes numérotées** (`etapesHtml()`) : une ligne = une étape, et une ligne courte qui finit par « : » devient un titre de section (« Préparation : », « À la machine : ») où la numérotation repart à 1. Les numéros tapés à la main (« 1. ») sont retirés. La 1re recette a été réécrite dans ce format : ordre des mélanges, congélation, programme, durée du cycle et Re-Spin.
+
 ## Base d'ingrédients
 Table `BASE` de `app.js` : 33 ingrédients courants (laits, crèmes, skyr, whey, pudding instantané, sucres, fruits, cacao…). Ce sont des valeurs moyennes pour 100 g, à corriger avec « Mes ingrédients ». L'érythritol et la gomme xanthane comptent pour 0 (polyols non comptés, quantités négligeables).
 
