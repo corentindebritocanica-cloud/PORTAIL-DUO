@@ -21,6 +21,19 @@
 
 ## 🧭 Service worker du Portail et nouvelles apps (02/12/2026)
 
+### 05/12/2026 — Portail / Creami — liste des endroits à modifier pour ajouter une vitre
+**Symptôme** : aucun ; relevé en ajoutant la 7e vitre (Creami). Le rang 5 (6e vitre, Recettes, depuis le 11/11/2026) n'avait pas de règle dans les variantes `html.verre[data-style]` (sombre et clair) : la vitre du fond restait à `opacity:.40` au lieu d'être opaque et assombrie comme les autres.
+**Fausses pistes explorées** : aucune.
+**Cause racine** : une vitre en plus touche 9 endroits répartis dans 6 fichiers, et aucune liste ne les recensait.
+**Solution** : rangs 5 et 6 ajoutés (`brightness`). Liste des endroits à modifier pour toute nouvelle vitre :
+1. `index.html` (racine) : la carte `<a class="dash-card COULEUR" id="carte-X">`.
+2. `app.js` (racine) : la fonction `afficherX()`, son appel dans `afficher()`, puis `cartes`, `teintes` et `ordre` du bloc PILE.
+3. `verre.css` : `--v-X`, `.dash-card.COULEUR{ --v-teinte }`, un rang `data-rang` de plus (+66 px pour le `--dy` de devant **et** pour le `padding-bottom` de `.dash`), sans oublier les variantes `[data-style]` et `[data-style="clair"]`.
+4. `sw.js` (racine) : le dossier dans la regex `isSubApp`.
+5. `.github/workflows/auto-version.yml` : `paths`, liste `CHANGED` manuelle, boucle `for DIR`.
+6. `firestore.rules` : les collections de l'app, puis **publier** les règles.
+**Fichiers touchés** : `verre.css`, `index.html`, `app.js`, `sw.js`, `firestore.rules`, `.github/workflows/auto-version.yml`
+
 ### 02/12/2026 — Portail / Recettes — le service worker racine interceptait les fichiers de Recettes
 **Symptôme** : aucun signalé ; repéré à la lecture de `sw.js` en ajoutant la page temporaire `/Repas/`.
 **Fausses pistes explorées** : aucune.

@@ -40,6 +40,10 @@ service cloud.firestore {
     // ---- RECETTES ---- (11/11/2026) recettes partagées
     match /recettes/{id}       { allow read, write: if compteDuo(); }
 
+    // ---- CREAMI ---- (05/12/2026) glaces maison : recettes + ingrédients personnels (macros)
+    match /creamiRecettes/{id}    { allow read, write: if compteDuo(); }
+    match /creamiIngredients/{id} { allow read, write: if compteDuo(); }
+
     // ---- BUDGET ----
     match /mois/{document=**}   { allow read, write: if compteDuo(); }
     match /config/{document=**} { allow read, write: if compteDuo(); }

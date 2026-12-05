@@ -1,0 +1,26 @@
+# Creami (05/12/2026)
+
+App des glaces maison faites avec la machine à glace Creami XL de Corentin et Lisa. 7e dossier du monorepo, même architecture que Recettes et Todo (SDK Firebase « compat », persistance hors ligne, aperçu localStorage, compte e-mail du duo via `connexionDuo()` de `../commun.js`).
+
+## Onglets (barre flottante « pilule », charte §5.5b)
+- **Machine** : planche technique SVG façon dessinateur (grille, cotes A/B/C, renvois, cartouche). Les traits se dessinent à l'ouverture (`stroke-dashoffset` + `pathLength="1"`). Toucher un programme allume son voyant, tourne la molette et colore la glace. Le sélecteur Pot entier / Moitié haute / Moitié basse allume la touche correspondante. **Lancer la simulation** : la lame descend en tournant (`--course` : 118 px pour le pot entier, 62 px pour la moitié haute), puis la glace passe de « givrée » (hachures) à « crémeuse ». Ensuite viennent la liste des 10 programmes (plus Re-Spin et +Mix-In) et les 5 règles d'or. Le dessin est une machine stylisée originale : pas de logo ni de reproduction exacte du produit.
+- **Recettes** (titre « Mes glaces ») : liste (favoris en tête, puis A→Z), recherche (nom, programme, ingrédients, mix-ins), filtres par programme ou favoris. Fiche : base en grammes, macros (total et par portion), mix-ins, préparation. Le bouton « + » (onglet Recettes seulement) ouvre une nouvelle glace.
+- **Macros** : calculateur. Chaque ligne est un ingrédient (liste « Mes ingrédients » puis « Base ») avec son poids en g, et affiche les kcal et P/G/L de la ligne. Totaux : kcal, poids, kcal/100 g, barre de répartition P/G/L (en kcal : 4/4/9), puis le détail par portion (1 à 20). Le brouillon reste sur le téléphone (`creami-calcul`). « Enregistrer en recette » ouvre la fenêtre d'édition pré-remplie.
+- **Mes ingrédients** (bas de l'onglet Macros) : ingrédients personnels avec leurs valeurs pour 100 g (étiquettes). Ils passent en tête de la liste de choix. Contrôles : nombres ≥ 0, kcal ≤ 900, P + G + L ≤ 100 g.
+
+## Données (projet `course-app-36e9d`)
+- `creamiRecettes/{id}` = `{ titre, mode, zone, portions, ingredients:[{ ref, nom, g, k, p, c, l }], mixins:[string], notes, favori, creePar, creeLe, maj }`. Les valeurs k/p/c/l (pour 100 g) sont **copiées** à la sélection : une recette ne change pas si un ingrédient est modifié ou supprimé (il s'affiche alors « (enregistré) »).
+- `creamiIngredients/{id}` = `{ nom, k, p, c, l, creePar, maj }`.
+- `portail/creami` = `{ maj, total, favoris, derniere:{ titre, kcal, prot } }`, écrit seulement s'il change. Il alimente la 7e vitre du Portail.
+- Les deux collections sont déclarées dans `/firestore.rules` (`compteDuo()`). **À publier** par la console Firebase : tant que ce n'est pas fait, les lectures et les écritures sont refusées.
+- `mode` ∈ icecream, lite, gelato, sorbet, frozen, dairyfree, smoothie, creamifit, frappe, milkshake (table `MODES` de `app.js`) ; `zone` ∈ plein, haut, bas.
+
+## Base d'ingrédients
+Table `BASE` de `app.js` : 33 ingrédients courants (laits, crèmes, skyr, whey, pudding instantané, sucres, fruits, cacao…). Ce sont des valeurs moyennes pour 100 g, à corriger avec « Mes ingrédients ». L'érythritol et la gomme xanthane comptent pour 0 (polyols non comptés, quantités négligeables).
+
+## Choix
+- Style autonome (`style.css`, jetons de la charte, sombre uniquement). `verre.css` n'est pas branché, comme pour Recettes. Planche : `--plan` #7cc9ff sur `--plan-fond` #0a1726. Identité de l'app (vitre) : `--v-creami` #38bdf8.
+- Feuilles de saisie (édition, ingrédient) **ancrées en haut** (classe `.saisie`) pour que le clavier iPhone ne les recouvre pas (PROBLEMES_RESOLUS, Budget 27/11/2026).
+- `prefers-reduced-motion` : le tracé, les apparitions et l'hélice ne sont pas animés.
+- Icônes générées (cornet sur grille bleue), à remplacer si besoin.
+- Portail : 7e vitre (classe `cyan`). Bouton « + » → `?saisie=recette`.

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr" data-app="creami" data-onglet="machine">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Creami">
+<meta name="theme-color" content="#0d1014">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<title>Creami</title>
+<link rel="stylesheet" href="style.css?v=1">
+<!-- Noyau commun ../commun.js : date de MAJ, service worker, vérification de version, connexion du duo. -->
+<script src="../commun.js?v=1"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div id="maj-toast" style="display:none; position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 90px); transform:translateX(-50%); z-index:99999; background:#161b22; color:#e9eff6; padding:10px 10px 10px 18px; border-radius:999px; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.4); align-items:center; gap:12px; white-space:nowrap; border:1px solid rgba(255,255,255,.12);">
+  <span>🔄 Nouvelle version disponible</span>
+  <button id="maj-btn" type="button" style="background:#1f8fff; color:#fff; border:none; border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer;">Actualiser</button>
+</div>
+
+<div id="app">
+  <div class="defile" id="defile">
+    <header class="topbar">
+      <h1 id="titre-vue">Machine</h1>
+      <span class="statut" id="statut" title="Connexion"></span>
+    </header>
+
+    <!-- ===== Onglet MACHINE : planche technique animée ===== -->
+    <section class="vue" id="vue-machine">
+      <div class="planche">
+        <svg id="plan" viewBox="0 0 360 470" role="img" aria-label="Plan technique de la machine à glace">
+          <defs>
+            <pattern id="grille-fine" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="rgba(120,200,255,.07)" stroke-width=".5"/></pattern>
+            <pattern id="grille" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#grille-fine)"/><path d="M50 0H0V50" fill="none" stroke="rgba(120,200,255,.14)" stroke-width=".7"/></pattern>
+            <pattern id="givre" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.2" opacity=".55"/></pattern>
+            <clipPath id="clip-pot"><path d="M127 254 H233 L228 388 H132 Z"/></clipPath>
+            <marker id="fleche" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--plan)"/></marker>
+          </defs>
+          <rect width="360" height="470" fill="url(#grille)"/>
+
+          <!-- Contenu du pot (derrière les traits) -->
+          <g clip-path="url(#clip-pot)" id="contenu">
+            <rect id="glace-givre" x="120" y="282" width="120" height="110" fill="url(#givre)"/>
+            <path id="glace-creme" d="M120 300 Q140 288 160 298 T200 296 T240 294 V392 H120 Z"/>
+          </g>
+
+          <g class="traits">
+            <!-- Tête moteur -->
+            <rect class="t" x="110" y="40" width="140" height="170" rx="22" pathLength="1"/>
+            <path class="t fin" d="M118 54 H242" pathLength="1"/>
+            <!-- Rangée de commandes : marche · haut · plein · bas -->
+            <rect class="t fin" x="126" y="62" width="108" height="22" rx="11" pathLength="1"/>
+            <path class="t fin" d="M150 62 V84 M178 62 V84 M206 62 V84" pathLength="1"/>
+            <circle class="t fin" cx="138" cy="73" r="4.5" pathLength="1"/>
+            <rect id="zone-haut" class="zone" x="151" y="63" width="26" height="20" rx="2"/>
+            <rect id="zone-plein" class="zone" x="179" y="63" width="26" height="20" rx="2"/>
+            <rect id="zone-bas" class="zone" x="207" y="63" width="26" height="20" rx="8"/>
+            <path class="t fin" d="M159 70 h10 M159 74 h10 M187 70 h10 M187 74 h10 M187 78 h10 M215 78 h10" pathLength="1"/>
+            <!-- Écran -->
+            <rect class="t" x="166" y="96" width="28" height="68" rx="14" pathLength="1"/>
+            <rect id="ecran" x="169" y="99" width="22" height="62" rx="11"/>
+            <g id="points"></g>
+            <!-- Molette -->
+            <circle class="t" cx="180" cy="186" r="14" pathLength="1"/>
+            <g id="molette"><circle class="t fin" cx="180" cy="186" r="8" pathLength="1"/><line class="t fin" x1="180" y1="186" x2="180" y2="174" pathLength="1"/></g>
+            <circle class="t fin" cx="136" cy="186" r="9" pathLength="1"/>
+            <circle class="t fin" cx="224" cy="186" r="9" pathLength="1"/>
+            <!-- Col + couvercle -->
+            <rect class="t" x="136" y="210" width="88" height="16" rx="3" pathLength="1"/>
+            <rect class="t" x="118" y="226" width="124" height="26" rx="6" pathLength="1"/>
+            <path class="t fin" d="M242 232 h14 v14 h-14" pathLength="1"/>
+            <!-- Pot -->
+            <path class="t" d="M124 252 H236 L230 390 H130 Z" pathLength="1"/>
+            <path class="t fin" d="M236 270 C262 270 268 274 268 290 V346 C268 360 262 364 233 364" pathLength="1"/>
+            <path class="t fin" d="M235 280 C254 280 258 284 258 294 V342 C258 352 254 354 234 354" pathLength="1"/>
+            <path class="t trait-max" d="M128 282 H232" pathLength="1"/>
+            <!-- Socle -->
+            <rect class="t" x="104" y="390" width="152" height="24" rx="8" pathLength="1"/>
+            <path class="t fin" d="M112 414 H248" pathLength="1"/>
+          </g>
+
+          <!-- Axe + lame (descend dans le pot pendant la simulation) -->
+          <g id="lame">
+            <line class="t fin" x1="180" y1="226" x2="180" y2="262"/>
+            <g id="helice"><path class="t" d="M150 262 Q165 254 180 262 Q195 270 210 262"/><path class="t fin" d="M152 266 Q166 260 180 266 Q194 272 208 266"/></g>
+          </g>
+
+          <!-- Cotes -->
+          <g class="cotes">
+            <line x1="76" y1="40" x2="76" y2="210" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
+            <line x1="76" y1="226" x2="76" y2="390" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
+            <line x1="76" y1="390" x2="76" y2="414" />
+            <path d="M70 40 H104 M70 210 H104 M70 226 H112 M70 390 H98 M70 414 H98"/>
+            <text x="64" y="128" class="lettre">A</text>
+            <text x="64" y="312" class="lettre">B</text>
+            <text x="64" y="406" class="lettre">C</text>
+          </g>
+
+          <!-- Renvois -->
+          <g class="renvois">
+            <path d="M234 73 L276 58 H346"/><text x="278" y="54">COMMANDES</text>
+            <path d="M194 130 L276 112 H346"/><text x="278" y="108">ÉCRAN</text>
+            <path d="M194 186 L276 168 H346"/><text x="278" y="164">MOLETTE</text>
+            <path d="M242 239 L276 222 H346"/><text x="278" y="218">COUVERCLE</text>
+            <path d="M232 282 L276 268 H346"/><text x="278" y="264">TRAIT MAX</text>
+            <path d="M268 318 L278 318 H346"/><text x="278" y="314">POIGNÉE</text>
+            <path d="M210 330 L276 356 H346" id="renvoi-lame"/><text x="278" y="352">LAME</text>
+          </g>
+
+          <!-- Cartouche -->
+          <g class="cartouche">
+            <rect x="14" y="430" width="332" height="30" rx="4"/>
+            <line x1="214" y1="430" x2="214" y2="460"/>
+            <text x="24" y="449" class="cart-titre">MACHINE À GLACE · PLANCHE 01</text>
+            <text x="224" y="449" id="cart-mode">PROG. —</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="legende-abc">
+        <span><b>A</b> Tête moteur</span><span><b>B</b> Pot XL</span><span><b>C</b> Socle</span>
+      </div>
+
+      <div class="carte-sim">
+        <div class="seg" id="seg-zone" role="radiogroup" aria-label="Partie du pot">
+          <button type="button" data-zone="plein" class="actif">Pot entier</button>
+          <button type="button" data-zone="haut">Moitié haute</button>
+          <button type="button" data-zone="bas">Moitié basse</button>
+        </div>
+        <button type="button" class="btn-prim large" id="btn-simuler">▶ Lancer la simulation</button>
+      </div>
+
+      <h2 class="sous-titre">Programmes</h2>
+      <div class="programmes" id="programmes"></div>
+
+      <h2 class="sous-titre">Les règles d'or</h2>
+      <div class="regles">
+        <div class="regle"><span class="regle-n">1</span><p><b>24 h au congélateur</b>, pot bien à plat et couvercle mis. Une base pas assez prise donne une glace liquide.</p></div>
+        <div class="regle"><span class="regle-n">2</span><p><b>Jamais au-dessus du trait MAX</b> : la base gonfle en gelant.</p></div>
+        <div class="regle"><span class="regle-n">3</span><p><b>Poudreux ?</b> C'est normal au 1er passage : 1 à 2 c. à s. de lait, puis <b>Re-Spin</b>.</p></div>
+        <div class="regle"><span class="regle-n">4</span><p><b>Mix-in</b> : creuse un puits au centre jusqu'au fond, verse les morceaux, programme <b>+Mix-In</b>.</p></div>
+        <div class="regle"><span class="regle-n">5</span><p><b>Restes</b> : lisse le dessus avant de recongeler, puis relance le même programme.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Onglet RECETTES ===== -->
+    <section class="vue" id="vue-recettes" hidden>
+      <div class="barre-recherche">
+        <input type="search" id="recherche" placeholder="Rechercher une recette ou un ingrédient" autocomplete="off" autocapitalize="none" enterkeyhint="search">
+      </div>
+      <div class="chips" id="chips" aria-label="Programmes"></div>
+      <div class="liste" id="liste"></div>
+      <p class="vide" id="vide" hidden></p>
+    </section>
+
+    <!-- ===== Onglet MACROS : calculateur ===== -->
+    <section class="vue" id="vue-macros" hidden>
+      <div class="totaux" id="calc-totaux"></div>
+      <div class="ligne-portions">
+        <label for="calc-portions">Portions</label>
+        <div class="pas">
+          <button type="button" class="btn-icone" data-pas="-1" aria-label="Moins">−</button>
+          <output id="calc-portions">2</output>
+          <button type="button" class="btn-icone" data-pas="1" aria-label="Plus">+</button>
+        </div>
+      </div>
+      <div class="composeur" id="calc-composeur"></div>
+      <div class="actions-calc">
+        <button type="button" class="btn-sec" id="calc-vider">Vider</button>
+        <button type="button" class="btn-prim" id="calc-enregistrer">Enregistrer en recette</button>
+      </div>
+
+      <h2 class="sous-titre">Mes ingrédients <small>pour 100 g</small></h2>
+      <p class="aide">Les valeurs de base sont des moyennes. Pour coller à tes étiquettes, crée ton ingrédient : il passe en tête de liste.</p>
+      <div class="mes-ingr" id="mes-ingr"></div>
+      <button type="button" class="btn-sec large" id="btn-ajout-ingr">+ Nouvel ingrédient</button>
+    </section>
+
+    <p class="derniere-maj" id="derniere-maj"></p>
+  </div>
+
+  <!-- Barre flottante (charte §5.5b) -->
+  <div class="tabbar-flottante">
+    <button type="button" class="nav-add" id="btn-ajouter" aria-label="Nouvelle recette">+</button>
+    <nav class="tabbar" aria-label="Onglets">
+      <button type="button" data-vue="machine" class="actif">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="9" rx="3"/><path d="M7 11h10l-1 9H8z"/><path d="M5 22h14"/></svg>Machine</button>
+      <button type="button" data-vue="recettes">
+        <svg viewBox="0 0 24 24"><path d="M7 10a5 5 0 0 1 10 0"/><path d="M6 10h12l-6 12z"/></svg>Recettes</button>
+      <button type="button" data-vue="macros">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg>Macros</button>
+    </nav>
+  </div>
+</div>
+
+<!-- Connexion du duo : même compte et même session que les autres apps (connexionDuo() de commun.js). -->
+<div class="connexion-duo" id="connexion" role="dialog" aria-modal="true" aria-labelledby="connexion-titre">
+  <form id="connexion-form" novalidate>
+    <h2 id="connexion-titre">Connexion</h2>
+    <p>Le compte du duo, le même que dans les autres apps.</p>
+    <input type="email" id="connexion-email" placeholder="Adresse e-mail" autocomplete="username" autocapitalize="none">
+    <input type="password" id="connexion-mdp" placeholder="Mot de passe" autocomplete="current-password">
+    <p class="connexion-erreur" id="connexion-erreur" aria-live="polite"></p>
+    <button type="submit" id="connexion-btn">Se connecter</button>
+  </form>
+</div>
+
+<!-- Fiche d'une recette -->
+<div class="feuille-fond" id="fiche" hidden role="dialog" aria-modal="true" aria-labelledby="fiche-titre">
+  <div class="feuille">
+    <div class="feuille-tete">
+      <button type="button" class="btn-icone" id="fiche-fermer" aria-label="Fermer">✕</button>
+      <button type="button" class="btn-icone" id="fiche-fav" aria-label="Favori">☆</button>
+    </div>
+    <h2 id="fiche-titre"></h2>
+    <div class="metas" id="fiche-metas"></div>
+    <div id="fiche-corps"></div>
+    <div class="feuille-actions">
+      <button type="button" class="btn-sec" id="fiche-modifier">Modifier</button>
+      <button type="button" class="btn-danger" id="fiche-supprimer">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Création / modification d'une recette -->
+<div class="feuille-fond saisie" id="edition" hidden role="dialog" aria-modal="true" aria-labelledby="edition-titre">
+  <form class="feuille" id="edition-form" novalidate>
+    <div class="feuille-tete">
+      <button type="button" class="btn-icone" id="edition-fermer" aria-label="Fermer">✕</button>
+    </div>
+    <h2 id="edition-titre">Nouvelle glace</h2>
+    <label class="champ">Nom<input type="text" id="ed-titre" maxlength="80" placeholder="Glace protéinée vanille-cookie" autocomplete="off"></label>
+    <div class="ligne">
+      <label class="champ">Programme<select id="ed-mode"></select></label>
+      <label class="champ">Partie<select id="ed-zone"><option value="plein">Pot entier</option><option value="haut">Moitié haute</option><option value="bas">Moitié basse</option></select></label>
+    </div>
+    <label class="champ">Portions<input type="number" id="ed-portions" min="1" max="20" inputmode="numeric" value="2"></label>
+    <div class="champ">Ingrédients <small>(macros calculées)</small></div>
+    <div class="composeur" id="ed-composeur"></div>
+    <div class="totaux mini" id="ed-totaux"></div>
+    <label class="champ">Mix-ins <small>(un par ligne)</small><textarea id="ed-mixins" rows="2" placeholder="Cookies émiettés&#10;Pépites de chocolat"></textarea></label>
+    <label class="champ">Préparation / notes<textarea id="ed-notes" rows="4" placeholder="Mixer la base, 24 h au congélateur, Lite Ice Cream puis Re-Spin…"></textarea></label>
+    <div class="feuille-actions">
+      <button type="button" class="btn-sec" id="edition-annuler">Annuler</button>
+      <button type="submit" class="btn-prim" id="edition-ok">Enregistrer</button>
+    </div>
+  </form>
+</div>
+
+<!-- Ingrédient personnel -->
+<div class="feuille-fond saisie" id="ingr" hidden role="dialog" aria-modal="true" aria-labelledby="ingr-titre">
+  <form class="feuille" id="ingr-form" novalidate>
+    <h2 id="ingr-titre">Nouvel ingrédient</h2>
+    <p class="aide">Valeurs pour 100 g (ou 100 ml), lues sur l'étiquette.</p>
+    <label class="champ">Nom<input type="text" id="in-nom" maxlength="50" autocomplete="off" placeholder="Whey vanille (ma marque)"></label>
+    <div class="ligne">
+      <label class="champ">Kcal<input type="text" id="in-k" inputmode="decimal"></label>
+      <label class="champ">Protéines<input type="text" id="in-p" inputmode="decimal"></label>
+    </div>
+    <div class="ligne">
+      <label class="champ">Glucides<input type="text" id="in-c" inputmode="decimal"></label>
+      <label class="champ">Lipides<input type="text" id="in-l" inputmode="decimal"></label>
+    </div>
+    <p class="connexion-erreur" id="in-erreur" aria-live="polite"></p>
+    <div class="feuille-actions">
+      <button type="button" class="btn-danger" id="ingr-suppr" hidden>Supprimer</button>
+      <button type="button" class="btn-sec" id="ingr-annuler">Annuler</button>
+      <button type="submit" class="btn-prim">Enregistrer</button>
+    </div>
+  </form>
+</div>
+
+<!-- Confirmation -->
+<div class="feuille-fond" id="dialogue" hidden role="alertdialog" aria-modal="true" aria-labelledby="dialogue-texte">
+  <div class="feuille centre">
+    <p id="dialogue-texte" class="dialogue-texte"></p>
+    <div class="feuille-actions">
+      <button type="button" class="btn-sec" id="dialogue-annuler">Annuler</button>
+      <button type="button" class="btn-danger" id="dialogue-ok">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Horodatage du dernier déploiement du code (pas des données), mis à jour
+   automatiquement par .github/workflows/auto-version.yml. Ne pas supprimer :
+   il sert aussi à détecter les nouvelles versions au retour dans l'app. */
+const DERNIERE_MAJ = '2026-12-05T20:30:00+01:00';
+</script>
+<script defer src="app.js?v=1"></script>
+</body>
+</html>

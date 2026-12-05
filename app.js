@@ -363,6 +363,24 @@
       pied('re-maj', d);
     }
 
+    /* Creami (05/12/2026) : portail/creami = { maj, total, favoris, derniere: { titre, kcal, prot } }. */
+    function afficherCreami(d){
+      const n = entier(d && d.total, 0, 99999);
+      const der = d && d.derniere, titre = texte(der && der.titre, 40);
+      if (n === null) {
+        el('cr-int').textContent = '—'; el('cr-label').textContent = ''; el('cr-peek').textContent = '';
+      } else {
+        const fav = entier(d.favoris, 0, 99999) || 0;
+        el('cr-int').textContent = String(n);
+        el('cr-peek').textContent = n + (n > 1 ? ' glaces' : ' glace');
+        el('cr-label').textContent = (n > 1 ? 'glaces' : 'glace') + (fav ? ' · ' + fav + (fav > 1 ? ' favorites' : ' favorite') : '');
+      }
+      const k = entier(der && der.kcal, 0, 99999);
+      el('cr-der').textContent = titre ? titre + (k !== null ? ' · ' + k + ' kcal' : '') : '';
+      el('cr-der-label').hidden = !titre;
+      pied('cr-maj', d);
+    }
+
     /* TEMPORAIRE (02/12/2026) — Repas de Lisa : portail/repas = { maj, fin:'AAAA-MM-JJ', jours:[{ d, l, k, p, li }], … }
        (écrit par /Repas/). Bandeau affiché jusqu'à `fin` inclus, puis caché tout seul. */
     function afficherRepas(d){
@@ -385,6 +403,7 @@
       afficherTodo(resume.todo);
       afficherDanse(resume.danse);
       afficherRecettes(resume.recettes);
+      afficherCreami(resume.creami);
       afficherRepas(resume.repas);   /* TEMPORAIRE (02/12/2026) */
       document.querySelector('.dash').classList.toggle('chargement', !charge);   /* lot 3 : chiffres en blocs gris */
     }
@@ -718,9 +737,9 @@
      ============================================================ */
   (function(){
     const root = document.documentElement;
-    const cartes = { muscu: 'carte-muscu', budget: 'carte-budget', courses: 'carte-courses', todo: 'carte-todo', danse: 'carte-danse', recettes: 'carte-recettes' };
-    const teintes = { muscu: 'var(--v-corps)', budget: 'var(--v-argent)', courses: 'var(--v-frigo)', todo: 'var(--v-todo)', danse: 'var(--v-danse)', recettes: 'var(--v-recettes)' };
-    const ordre = ['muscu', 'budget', 'courses', 'todo', 'danse', 'recettes'];   /* 5e vitre : Agenda Danse, 21/10/2026 ; 6e : Recettes, 11/11/2026 */
+    const cartes = { muscu: 'carte-muscu', budget: 'carte-budget', courses: 'carte-courses', todo: 'carte-todo', danse: 'carte-danse', recettes: 'carte-recettes', creami: 'carte-creami' };
+    const teintes = { muscu: 'var(--v-corps)', budget: 'var(--v-argent)', courses: 'var(--v-frigo)', todo: 'var(--v-todo)', danse: 'var(--v-danse)', recettes: 'var(--v-recettes)', creami: 'var(--v-creami)' };
+    const ordre = ['muscu', 'budget', 'courses', 'todo', 'danse', 'recettes', 'creami'];   /* 5e vitre : Agenda Danse, 21/10/2026 ; 6e : Recettes, 11/11/2026 ; 7e : Creami, 05/12/2026 */
     const carte = (k) => document.getElementById(cartes[k]);
     /* Ordre de la pile, de devant (0) au fond. Mémorisé (portail-verre-pile) ; repli sur
        l'ancienne clé portail-verre-devant (1re version du 28/09). 11/10/2026 : un ordre mémorisé
