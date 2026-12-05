@@ -246,13 +246,14 @@ function totaux(lignesIng){
 function totauxHtml(t, portions){
   const kp = t.p * 4, kc = t.c * 4, kl = t.l * 9, ks = kp + kc + kl || 1;
   const n = Math.max(1, portions || 1);
+  const c = Math.max(1, t.g) / 100;   /* facteur pour 100 g */
   return '<div class="tot-haut"><div class="tot-kcal">' + arr(t.k) + '<small>kcal</small></div>'
     + '<div class="tot-poids">' + arr(t.g) + ' g au total' + (t.g ? '<br>' + arr(t.k / t.g * 100) + ' kcal / 100 g' : '') + '</div></div>'
     + '<div class="barre-macros"><i style="width:' + (kp / ks * 100) + '%;background:var(--prot)"></i><i style="width:' + (kc / ks * 100) + '%;background:var(--gluc)"></i><i style="width:' + (kl / ks * 100) + '%;background:var(--lip)"></i></div>'
     + '<div class="macros3"><div class="m3 p"><b>' + arr1(t.p) + '</b><span>Protéines g</span></div>'
     + '<div class="m3 c"><b>' + arr1(t.c) + '</b><span>Glucides g</span></div>'
     + '<div class="m3 l"><b>' + arr1(t.l) + '</b><span>Lipides g</span></div></div>'
-    + '<div class="tot-portion">Par portion (' + n + ' × ' + arr(t.g / n) + ' g) : <b>' + arr(t.k / n) + ' kcal</b> · P ' + arr1(t.p / n) + ' g · G ' + arr1(t.c / n) + ' g · L ' + arr1(t.l / n) + ' g</div>';
+    + '<div class="tot-portion">Par portion (' + n + ' × ' + arr(t.g / n) + ' g) : <b>' + arr(t.k / n) + ' kcal</b> · P ' + arr1(t.p / n) + ' g · G ' + arr1(t.c / n) + ' g · L ' + arr1(t.l / n) + ' g<br>Pour 100 g : <b>' + arr(t.k / c) + ' kcal</b> · P ' + arr1(t.p / c) + ' g · G ' + arr1(t.c / c) + ' g · L ' + arr1(t.l / c) + ' g</div>';
 }
 function creerComposeur(racine, onChange){
   const comp = { lignes: [] };
@@ -424,7 +425,7 @@ function render(){
     return '<button type="button" class="carte" data-id="' + esc(r.id) + '"><div class="carte-tete"><h3>' + esc(r.titre) + '</h3>'
       + (r.favori ? '<span class="etoile">★</span>' : '') + '</div><div class="metas">'
       + '<span class="meta prog-m" style="--c:' + modeCouleur(r.mode) + '">' + esc(modeNom(r.mode)) + '</span>'
-      + (m.t.k ? '<span class="meta">' + arr(m.kcal) + ' kcal / ' + arr(m.t.g / m.n) + ' g</span><span class="meta p">P ' + arr1(m.prot) + ' g</span>' : '')
+      + (m.t.k ? '<span class="meta">' + arr(m.kcal) + ' kcal / ' + arr(m.t.g / m.n) + ' g</span><span class="meta p">P ' + arr1(m.prot) + ' g</span>' + '<span class="meta">100 g : ' + arr(m.t.k / m.t.g * 100) + ' kcal · P ' + arr1(m.t.p / m.t.g * 100) + ' g</span>' : '')
       + '</div></button>';
   }).join('');
   const vide = $('vide');
